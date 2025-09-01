@@ -1,0 +1,19 @@
+{
+  "invoiceType": "sale",
+  "paymentMethod": "mobile-money",
+  "template": "B2C",
+  "isRne": false,
+  "clientCompanyName": "Test Client",
+  "clientPhone": "0123456789",
+  "clientEmail": "test@example.com",
+  "pointOfSale": "POS001",
+  "establishment": "Test Store",
+  "items": [
+    {
+      "taxes": ["TVA"],
+      "description": "Produit test",
+      "quantity": 1,
+      "amount": 1000
+    }
+  ]
+}

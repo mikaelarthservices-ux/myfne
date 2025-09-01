@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FNE Management System - DGI Côte d'Ivoire</title>
+    <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-receipt"></i>
+                    <span>FNE Manager</span>
+                </div>
+                <div class="subtitle">DGI - Côte d'Ivoire</div>
+            </div>
+
+            <div class="nav-menu">
+                <div class="nav-section">
+                    <h3><i class="fas fa-tachometer-alt"></i> Dashboard</h3>
+                    <a href="#dashboard" class="nav-item active" onclick="showPage('dashboard')">
+                        <i class="fas fa-chart-pie"></i> Vue d'ensemble
+                    </a>
+                    <a href="#analytics" class="nav-item" onclick="showPage('analytics')">
+                        <i class="fas fa-chart-line"></i> Analytiques
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <h3><i class="fas fa-file-invoice"></i> Facturation</h3>
+                    <a href="#invoice" class="nav-item" onclick="showPage('invoice')">
+                        <i class="fas fa-plus-circle"></i> Signer Facture
+                    </a>
+                    <a href="#refund" class="nav-item" onclick="showPage('refund')">
+                        <i class="fas fa-undo"></i> Créer Avoir
+                    </a>
+                    <a href="#history" class="nav-item" onclick="showPage('history')">
+                        <i class="fas fa-history"></i> Historique
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <h3><i class="fas fa-cog"></i> Configuration</h3>
+                    <a href="#config" class="nav-item" onclick="showPage('config')">
+                        <i class="fas fa-server"></i> Environnements
+                    </a>
+                    <a href="#api-keys" class="nav-item" onclick="showPage('api-keys')">
+                        <i class="fas fa-key"></i> Clés API
+                    </a>
+                    <a href="#validation" class="nav-item" onclick="showPage('validation')">
+                        <i class="fas fa-check-circle"></i> Tests de Validation
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <h3><i class="fas fa-shield-alt"></i> Certification</h3>
+                    <a href="#certification" class="nav-item" onclick="showPage('certification')">
+                        <i class="fas fa-certificate"></i> Processus DGI
+                    </a>
+                    <a href="#specimens" class="nav-item" onclick="showPage('specimens')">
+                        <i class="fas fa-file-contract"></i> Spécimens
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <h3><i class="fas fa-monitor-heart-rate"></i> Monitoring</h3>
+                    <a href="#monitoring" class="nav-item" onclick="showPage('monitoring')">
+                        <i class="fas fa-heartbeat"></i> Santé Système
+                    </a>
+                    <a href="#logs" class="nav-item" onclick="showPage('logs')">
+                        <i class="fas fa-file-alt"></i> Logs & Erreurs
+                    </a>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="status-indicator">
+                    <span class="status-dot online"></span>
+                    <span id="connection-status">Connecté</span>
+                </div>
+                <div class="version">v1.0.0</div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="app-header">
+                <div class="header-left">
+                    <button class="sidebar-toggle" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 id="page-title">Dashboard FNE</h1>
+                </div>
+
+                <div class="header-right">
+                    <div class="env-indicator" id="env-indicator">
+                        <span class="env-badge test">Test</span>
+                    </div>
+                    <div class="notifications">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-count" id="notification-count">0</span>
+                    </div>
+                    <div class="user-menu">
+                        <i class="fas fa-user-circle"></i>
+                        <span>Administrateur</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="page-content" id="page-content">
+                <!-- Le contenu sera chargé dynamiquement -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <span>Chargement...</span>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script src="js/pages.js"></script>
+</body>
+</html>
