@@ -1,0 +1,538 @@
+/**
+ * Gestionnaire de connexion moderne pour FNE Manager
+ * Gère l'authentification, la validation des formulaires et l'interface utilisateur
+ */
+class LoginManager {
+    constructor() {
+        this.form = document.getElementById('login-form');
+        this.usernameInput = document.getElementById('username');
+        this.passwordInput = document.getElementById('password');
+        this.passwordToggle = document.getElementById('password-toggle');
+        this.rememberCheckbox = document.getElementById('remember-me');
+        this.loginButton = document.querySelector('.login-button');
+        this.messageContainer = document.getElementById('login-message');
+        this.statusIndicator = document.getElementById('status-indicator');
+        this.themeToggle = document.getElementById('theme-toggle');
+        
+        this.isLoading = false;
+        this.serverStatus = 'unknown';
+        
+        this.init();
+    }
+    
+    init() {
+        this.setupEventListeners();
+        this.setupThemeToggle();
+        this.checkServerStatus();
+        this.loadRememberedCredentials();
+        this.setupInputAnimations();
+        this.setupFormValidation();
+    }
+    
+    setupEventListeners() {
+        // Soumission du formulaire
+        this.form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            this.handleLogin();
+        });
+        
+        // Toggle du mot de passe avec animation
+        if (this.passwordToggle) {
+            this.passwordToggle.addEventListener('click', () => {
+                this.togglePasswordVisibility();
+                this.passwordToggle.classList.add('active');
+                setTimeout(() => {
+                    this.passwordToggle.classList.remove('active');
+                }, 200);
+            });
+        }
+        
+        // Validation en temps réel avec débounce
+        this.usernameInput.addEventListener('input', this.debounce(() => {
+            this.validateUsername(true);
+        }, 300));
+        
+        this.passwordInput.addEventListener('input', this.debounce(() => {
+            this.validatePassword(true);
+        }, 300));
+        
+        this.usernameInput.addEventListener('blur', () => {
+            this.validateUsername();
+        });
+        
+        this.passwordInput.addEventListener('blur', () => {
+            this.validatePassword();
+        });
+        
+        // Suppression des erreurs lors de la saisie
+        this.usernameInput.addEventListener('input', () => {
+            this.clearError('username');
+        });
+        
+        this.passwordInput.addEventListener('input', () => {
+            this.clearError('password');
+        });
+    }
+    
+    setupThemeToggle() {
+        if (this.themeToggle) {
+            // Charger le thème sauvegardé
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            this.updateThemeIcon(savedTheme);
+            
+            this.themeToggle.addEventListener('click', () => {
+                const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+                const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+                
+                document.documentElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                this.updateThemeIcon(newTheme);
+            });
+        }
+    }
+    
+    updateThemeIcon(theme) {
+        const icon = this.themeToggle.querySelector('.theme-icon');
+        if (icon) {
+            icon.textContent = theme === 'light' ? '🌙' : '☀️';
+        }
+    }
+    
+    async checkServerStatus() {
+        try {
+            const response = await fetch('/api/health', {
+                method: 'GET',
+                timeout: 5000
+            });
+            
+            if (response.ok) {
+                this.updateServerStatus('online');
+            } else {
+                this.updateServerStatus('error');
+            }
+        } catch (error) {
+            console.warn('Vérification du statut serveur échouée:', error);
+            this.updateServerStatus('offline');
+        }
+    }
+    
+    updateServerStatus(status) {
+        this.serverStatus = status;
+        
+        if (this.statusIndicator) {
+            // Supprimer les anciennes classes de statut
+            this.statusIndicator.classList.remove('online', 'offline', 'error', 'loading');
+            
+            // Ajouter la nouvelle classe de statut
+            this.statusIndicator.classList.add(status);
+            
+            // Mettre à jour l'attribut title pour l'accessibilité
+            const statusMessages = {
+                online: 'Serveur en ligne',
+                offline: 'Serveur hors ligne',
+                error: 'Erreur serveur',
+                loading: 'Vérification en cours...'
+            };
+            
+            this.statusIndicator.title = statusMessages[status] || 'Statut inconnu';
+        }
+    }
+    
+    togglePasswordVisibility() {
+        const isPassword = this.passwordInput.type === 'password';
+        
+        this.passwordInput.type = isPassword ? 'text' : 'password';
+        
+        const icon = this.passwordToggle.querySelector('.toggle-icon');
+        if (icon) {
+            icon.textContent = isPassword ? '🙈' : '👁️';
+        }
+        
+        this.passwordToggle.setAttribute('aria-label', 
+            isPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'
+        );
+    }
+    
+    validateUsername(realTime = false) {
+        const username = this.usernameInput.value.trim();
+        const minLength = realTime ? 1 : 3;
+        
+        if (!username && !realTime) {
+            this.showError('username', 'Le nom d\'utilisateur est requis');
+            return false;
+        }
+        
+        if (username && username.length < minLength) {
+            if (!realTime) {
+                this.showError('username', 'Le nom d\'utilisateur doit contenir au moins 3 caractères');
+            }
+            return false;
+        }
+        
+        // Validation du format (lettres, chiffres, underscore)
+        if (username && !/^[a-zA-Z0-9_]+$/.test(username)) {
+            this.showError('username', 'Seuls les lettres, chiffres et underscores sont autorisés');
+            return false;
+        }
+        
+        this.clearError('username');
+        this.addValidationSuccess('username');
+        return true;
+    }
+    
+    validatePassword(realTime = false) {
+        const password = this.passwordInput.value;
+        const minLength = realTime ? 1 : 6;
+        
+        if (!password && !realTime) {
+            this.showError('password', 'Le mot de passe est requis');
+            return false;
+        }
+        
+        if (password && password.length < minLength) {
+            if (!realTime) {
+                this.showError('password', 'Le mot de passe doit contenir au moins 6 caractères');
+            }
+            return false;
+        }
+        
+        this.clearError('password');
+        this.addValidationSuccess('password');
+        return true;
+    }
+    
+    showError(field, message) {
+        const errorElement = document.getElementById(`${field}-error`);
+        const inputElement = document.getElementById(field);
+        
+        if (errorElement) {
+            errorElement.textContent = message;
+            errorElement.classList.add('show');
+            errorElement.style.animation = 'shake 0.5s ease-in-out';
+            setTimeout(() => {
+                errorElement.style.animation = '';
+            }, 500);
+        }
+        
+        if (inputElement) {
+            inputElement.classList.add('error');
+            inputElement.classList.remove('success');
+        }
+    }
+    
+    clearError(field) {
+        const errorElement = document.getElementById(`${field}-error`);
+        const inputElement = document.getElementById(field);
+        
+        if (errorElement) {
+            errorElement.textContent = '';
+            errorElement.classList.remove('show');
+        }
+        
+        if (inputElement) {
+            inputElement.classList.remove('error');
+        }
+    }
+    
+    addValidationSuccess(field) {
+        const inputElement = document.getElementById(field);
+        if (inputElement && inputElement.value.trim()) {
+            inputElement.classList.add('success');
+            inputElement.classList.remove('error');
+        }
+    }
+    
+    showMessage(message, type = 'info') {
+        if (this.messageContainer) {
+            this.messageContainer.textContent = message;
+            this.messageContainer.className = `form-message ${type}`;
+            this.messageContainer.style.display = 'block';
+            
+            // Masquer automatiquement après 5 secondes pour les messages de succès
+            if (type === 'success') {
+                setTimeout(() => {
+                    this.hideMessage();
+                }, 5000);
+            }
+        }
+    }
+    
+    hideMessage() {
+        if (this.messageContainer) {
+            this.messageContainer.style.display = 'none';
+        }
+    }
+    
+    setLoading(loading) {
+        this.isLoading = loading;
+        
+        const buttonText = this.loginButton.querySelector('.button-text');
+        const buttonLoader = this.loginButton.querySelector('.button-loader');
+        
+        if (loading) {
+            this.loginButton.disabled = true;
+            this.loginButton.classList.add('loading');
+            
+            if (buttonText) buttonText.style.display = 'none';
+            if (buttonLoader) buttonLoader.style.display = 'inline';
+        } else {
+            this.loginButton.disabled = false;
+            this.loginButton.classList.remove('loading');
+            
+            if (buttonText) buttonText.style.display = 'inline';
+            if (buttonLoader) buttonLoader.style.display = 'none';
+        }
+    }
+    
+    async handleLogin() {
+        if (this.isLoading) return;
+        
+        // Validation des champs
+        const isUsernameValid = this.validateUsername();
+        const isPasswordValid = this.validatePassword();
+        
+        if (!isUsernameValid || !isPasswordValid) {
+            return;
+        }
+        
+        this.setLoading(true);
+        this.hideMessage();
+        
+        try {
+            const loginData = {
+                username: this.usernameInput.value.trim(),
+                password: this.passwordInput.value,
+                remember: this.rememberCheckbox.checked
+            };
+            
+            const response = await fetch('/auth/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(loginData)
+            });
+            
+            const result = await response.json();
+            
+            if (response.ok && result.success) {
+                this.showMessage('Connexion réussie ! Redirection en cours...', 'success');
+                
+                // Sauvegarder les informations si demandé
+                if (loginData.remember) {
+                    this.saveCredentials(loginData.username);
+                } else {
+                    this.clearSavedCredentials();
+                }
+                
+                // Redirection après un court délai
+                setTimeout(() => {
+                    window.location.href = result.redirect || '/app.html';
+                }, 1500);
+                
+            } else {
+                const errorMessage = result.message || 'Nom d\'utilisateur ou mot de passe incorrect';
+                this.showMessage(errorMessage, 'error');
+            }
+            
+        } catch (error) {
+            console.error('Erreur de connexion:', error);
+            this.showMessage('Erreur de connexion au serveur. Veuillez réessayer.', 'error');
+        } finally {
+            this.setLoading(false);
+        }
+    }
+    
+    saveCredentials(username) {
+        if (this.rememberCheckbox.checked) {
+            localStorage.setItem('rememberedUsername', username);
+        }
+    }
+    
+    loadRememberedCredentials() {
+        const rememberedUsername = localStorage.getItem('rememberedUsername');
+        if (rememberedUsername) {
+            this.usernameInput.value = rememberedUsername;
+            this.rememberCheckbox.checked = true;
+        }
+    }
+    
+    clearSavedCredentials() {
+        localStorage.removeItem('rememberedUsername');
+    }
+    
+    // Nouvelle méthode pour les animations d'entrée
+    setupInputAnimations() {
+        const inputs = [this.usernameInput, this.passwordInput];
+        
+        inputs.forEach((input, index) => {
+            if (input) {
+                // Animation d'entrée avec délai progressif
+                setTimeout(() => {
+                    input.style.opacity = '0';
+                    input.style.transform = 'translateY(20px)';
+                    input.offsetHeight; // Force reflow
+                    
+                    input.style.transition = 'all 0.5s ease';
+                    input.style.opacity = '1';
+                    input.style.transform = 'translateY(0)';
+                }, index * 100);
+                
+                // Animation de focus
+                input.addEventListener('focus', () => {
+                    this.animateInputFocus(input);
+                });
+                
+                input.addEventListener('blur', () => {
+                    this.animateInputBlur(input);
+                });
+            }
+        });
+    }
+    
+    setupFormValidation() {
+        // Validation visuelle en temps réel
+        const formGroups = document.querySelectorAll('.form-group');
+        formGroups.forEach((group, index) => {
+            setTimeout(() => {
+                group.style.opacity = '0';
+                group.style.transform = 'translateX(-20px)';
+                group.offsetHeight; // Force reflow
+                
+                group.style.transition = 'all 0.6s ease';
+                group.style.opacity = '1';
+                group.style.transform = 'translateX(0)';
+            }, index * 150);
+        });
+    }
+    
+    animateInputFocus(input) {
+        const formGroup = input.closest('.form-group');
+        if (formGroup) {
+            formGroup.style.transform = 'translateX(2px)';
+            setTimeout(() => {
+                formGroup.style.transform = 'translateX(0)';
+            }, 200);
+        }
+    }
+    
+    animateInputBlur(input) {
+        const formGroup = input.closest('.form-group');
+        if (formGroup) {
+            formGroup.style.transition = 'all 0.3s ease';
+        }
+    }
+    
+    // Méthode utilitaire de débounce
+    debounce(func, wait) {
+        let timeout;
+        return function executedFunction(...args) {
+            const later = () => {
+                clearTimeout(timeout);
+                func(...args);
+            };
+            clearTimeout(timeout);
+            timeout = setTimeout(later, wait);
+        };
+    }
+    
+    // Animation améliorée des messages
+    showMessage(message, type = 'info') {
+        if (!this.messageContainer) return;
+        
+        // Nettoyage des classes précédentes
+        this.messageContainer.className = 'form-message';
+        this.messageContainer.textContent = message;
+        
+        // Animation d'entrée
+        requestAnimationFrame(() => {
+            this.messageContainer.classList.add('show', type);
+            
+            // Effet de vibration pour les erreurs
+            if (type === 'error') {
+                this.messageContainer.style.animation = 'shake 0.5s ease-in-out';
+                setTimeout(() => {
+                    this.messageContainer.style.animation = '';
+                }, 500);
+            }
+        });
+        
+        // Auto-masquage après 5 secondes
+        setTimeout(() => {
+            this.hideMessage();
+        }, 5000);
+    }
+    
+    hideMessage() {
+        if (this.messageContainer) {
+            this.messageContainer.style.transition = 'all 0.3s ease';
+            this.messageContainer.style.opacity = '0';
+            this.messageContainer.style.transform = 'translateY(-10px)';
+            
+            setTimeout(() => {
+                this.messageContainer.classList.remove('show', 'success', 'error', 'info');
+                this.messageContainer.style.opacity = '';
+                this.messageContainer.style.transform = '';
+            }, 300);
+        }
+    }
+    
+    // Gestion des credentials sauvegardés
+    saveCredentials(username) {
+        localStorage.setItem('rememberedUsername', username);
+    }
+    
+    loadSavedCredentials() {
+        const savedUsername = localStorage.getItem('rememberedUsername');
+        if (savedUsername && this.usernameInput) {
+            this.usernameInput.value = savedUsername;
+            this.rememberCheckbox.checked = true;
+        }
+    }
+    
+    clearSavedCredentials() {
+        localStorage.removeItem('rememberedUsername');
+    }
+    
+    // Validation complète du formulaire
+    validateForm() {
+        const isUsernameValid = this.validateUsername();
+        const isPasswordValid = this.validatePassword();
+        return isUsernameValid && isPasswordValid;
+    }
+    
+    // Gestion des erreurs de connexion
+    handleLoginError(error, response) {
+        console.error('Erreur de connexion:', error);
+        
+        if (!navigator.onLine) {
+            this.showMessage('Pas de connexion internet. Vérifiez votre réseau.', 'error');
+        } else if (response && response.status === 429) {
+            this.showMessage('Trop de tentatives de connexion. Réessayez dans quelques minutes.', 'error');
+        } else if (response && response.status >= 500) {
+            this.showMessage('Erreur du serveur. Veuillez réessayer plus tard.', 'error');
+        } else {
+            this.showMessage('Identifiants incorrects. Vérifiez vos informations.', 'error');
+        }
+        
+        // Animation d'erreur sur le formulaire
+        if (this.form) {
+            this.form.style.animation = 'shake 0.6s ease-in-out';
+            setTimeout(() => {
+                this.form.style.animation = '';
+            }, 600);
+        }
+    }
+}
+}
+
+// Initialisation automatique quand le DOM est chargé
+document.addEventListener('DOMContentLoaded', () => {
+    window.loginManager = new LoginManager();
+});
+
+// Export pour les tests
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = LoginManager;
+}

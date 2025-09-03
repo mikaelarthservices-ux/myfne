@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - FNE Manager</title>
+    <meta name="description" content="Dashboard principal du système de gestion FNE - Factures Normalisées Électroniques">
+    
+    <!-- CSS Modulaire -->
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/app.css">
+    
+    <!-- Favicons -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3e%3cpath fill='%23667eea' d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z'/%3e%3c/svg%3e">
+</head>
+<body class="dashboard-page">
+    <!-- Écran de chargement optimisé -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <div class="loading-text">Initialisation du dashboard...</div>
+            <div class="loading-progress">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="loadingProgress"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header principal -->
+    <header class="main-header">
+        <div class="header-container">
+            <!-- Branding et navigation -->
+            <div class="header-left">
+                <div class="brand-section">
+                    <h1 class="brand-title">
+                        <span class="brand-icon">📊</span>
+                        FNE Manager
+                    </h1>
+                    <div class="system-status">
+                        <span class="status-indicator" id="systemStatus"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions utilisateur -->
+            <div class="header-right">
+                <!-- Informations utilisateur -->
+                <div class="user-info" id="userInfo" style="display: none;">
+                    <div class="user-details">
+                        <span class="user-name" id="userName">Chargement...</span>
+                        <span class="user-role" id="userRole"></span>
+                    </div>
+                    <div class="user-avatar" id="userAvatar">
+                        <span class="avatar-text" id="avatarText">?</span>
+                    </div>
+                </div>
+                
+                <div class="user-actions">
+                    <button class="action-btn" id="refreshBtn" title="Actualiser">
+                        <span class="btn-icon">🔄</span>
+                    </button>
+                    <button class="action-btn" id="notificationsBtn" title="Notifications">
+                        <span class="btn-icon">🔔</span>
+                        <span class="notification-badge" id="notificationCount" style="display: none;">0</span>
+                    </button>
+                    <button class="action-btn" id="userMenuBtn" title="Menu utilisateur">
+                        <span class="btn-icon">👤</span>
+                    </button>
+                    <button class="action-btn logout-btn" id="logoutBtn" title="Déconnexion">
+                        <span class="btn-icon">🚪</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- Navigation modulaire -->
+    <nav class="main-navigation">
+        <div class="nav-container">
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="#" class="nav-link active" data-module="dashboard">
+                        <span class="nav-icon">🏠</span>
+                        <span class="nav-text">Tableau de bord</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item dropdown">
+                    <a href="#" class="nav-link dropdown-toggle" data-module="facturation">
+                        <span class="nav-icon">💰</span>
+                        <span class="nav-text">Facturation</span>
+                        <span class="dropdown-arrow">▼</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="#" class="dropdown-link" data-module="facturation" data-action="invoice">📝 Créer Facture</a></li>
+                        <li><a href="#" class="dropdown-link" data-module="facturation" data-action="refund">💸 Créer Avoir</a></li>
+                        <li><a href="#" class="dropdown-link" data-module="facturation" data-action="history">📈 Historique</a></li>
+                    </ul>
+                </li>
+                
+                <li class="nav-item dropdown">
+                    <a href="#" class="nav-link dropdown-toggle" data-module="gestion">
+                        <span class="nav-icon">👥</span>
+                        <span class="nav-text">Gestion</span>
+                        <span class="dropdown-arrow">▼</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="#" class="dropdown-link" data-module="gestion" data-action="clients">👤 Clients</a></li>
+                        <li><a href="#" class="dropdown-link" data-module="gestion" data-action="products">📦 Produits</a></li>
+                        <li><a href="#" class="dropdown-link" data-module="gestion" data-action="users">👨‍💼 Utilisateurs</a></li>
+                        <li><a href="#" class="dropdown-link" data-module="gestion" data-action="settings">⚙️ Paramètres</a></li>
+                    </ul>
+                </li>
+                
+                <li class="nav-item dropdown">
+                    <a href="#" class="nav-link dropdown-toggle" data-module="configuration">
+                        <span class="nav-icon">⚙️</span>
+                        <span class="nav-text">Configuration</span>
+                        <span class="dropdown-arrow">▼</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="#" class="dropdown-link" data-module="configuration" data-action="api">🔑 Clés API</a></li>
+                        <li><a href="#" class="dropdown-link" data-module="configuration" data-action="company">🏢 Sociétés</a></li>
+                        <li><a href="#" class="dropdown-link" data-module="configuration" data-action="system">🔧 Système</a></li>
+                        <li><a href="#" class="dropdown-link" data-module="configuration" data-action="display">🎨 Affichage</a></li>
+                    </ul>
+                </li>
+                
+                <li class="nav-item dropdown">
+                    <a href="#" class="nav-link dropdown-toggle" data-module="certification">
+                        <span class="nav-icon">📋</span>
+                        <span class="nav-text">Certification</span>
+                        <span class="dropdown-arrow">▼</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="#" class="dropdown-link" data-module="certification" data-action="certificates">📜 Certificats</a></li>
+                        <li><a href="#" class="dropdown-link" data-module="certification" data-action="validation">✅ Validation</a></li>
+                        <li><a href="#" class="dropdown-link" data-module="certification" data-action="signature">✍️ Spécimens</a></li>
+                    </ul>
+                </li>
+                
+                <li class="nav-item dropdown">
+                    <a href="#" class="nav-link dropdown-toggle" data-module="monitoring">
+                        <span class="nav-icon">📊</span>
+                        <span class="nav-text">Monitoring</span>
+                        <span class="dropdown-arrow">▼</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="#" class="dropdown-link" data-module="monitoring" data-action="dashboard">📈 Dashboard</a></li>
+                        <li><a href="#" class="dropdown-link" data-module="monitoring" data-action="logs">📋 Logs</a></li>
+                        <li><a href="#" class="dropdown-link" data-module="monitoring" data-action="metrics">📊 Métriques</a></li>
+                        <li><a href="#" class="dropdown-link" data-module="monitoring" data-action="alerts">🚨 Alertes</a></li>
+                    </ul>
+                </li>
+                
+                <li class="nav-item dropdown">
+                    <a href="#" class="nav-link dropdown-toggle" data-module="outils">
+                        <span class="nav-icon">🛠️</span>
+                        <span class="nav-text">Outils</span>
+                        <span class="dropdown-arrow">▼</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="#" class="dropdown-link" data-module="outils" data-action="calculators">🧮 Calculatrices</a></li>
+                        <li><a href="#" class="dropdown-link" data-module="outils" data-action="utilities">🔧 Utilitaires</a></li>
+                        <li><a href="#" class="dropdown-link" data-module="outils" data-action="backup">💾 Sauvegarde</a></li>
+                        <li><a href="#" class="dropdown-link" data-module="outils" data-action="support">🆘 Support</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Contenu principal -->
+    <main class="main-content" id="mainContent">
+        <!-- Dashboard par défaut -->
+        <div class="dashboard-container">
+            <!-- En-tête du dashboard -->
+            <div class="dashboard-header">
+                <h2 class="dashboard-title">
+                    <span class="title-icon">📊</span>
+                    Tableau de Bord Principal
+                </h2>
+                <p class="dashboard-subtitle">
+                    Vue d'ensemble de votre système de facturation électronique
+                </p>
+            </div>
+
+            <!-- Métriques rapides -->
+            <div class="metrics-grid">
+                <div class="metric-card" id="metricInvoices">
+                    <div class="metric-icon">📝</div>
+                    <div class="metric-content">
+                        <div class="metric-value" id="invoicesCount">--</div>
+                        <div class="metric-label">Factures ce mois</div>
+                    </div>
+                    <div class="metric-trend positive" id="invoicesTrend">
+                        <span class="trend-icon">↗</span>
+                        <span class="trend-value">--</span>
+                    </div>
+                </div>
+
+                <div class="metric-card" id="metricRevenue">
+                    <div class="metric-icon">💰</div>
+                    <div class="metric-content">
+                        <div class="metric-value" id="revenueAmount">--</div>
+                        <div class="metric-label">Chiffre d'affaires</div>
+                    </div>
+                    <div class="metric-trend positive" id="revenueTrend">
+                        <span class="trend-icon">↗</span>
+                        <span class="trend-value">--</span>
+                    </div>
+                </div>
+
+                <div class="metric-card" id="metricClients">
+                    <div class="metric-icon">👥</div>
+                    <div class="metric-content">
+                        <div class="metric-value" id="clientsCount">--</div>
+                        <div class="metric-label">Clients actifs</div>
+                    </div>
+                    <div class="metric-trend neutral" id="clientsTrend">
+                        <span class="trend-icon">→</span>
+                        <span class="trend-value">--</span>
+                    </div>
+                </div>
+
+                <div class="metric-card" id="metricSystem">
+                    <div class="metric-icon">⚡</div>
+                    <div class="metric-content">
+                        <div class="metric-value" id="systemHealth">--</div>
+                        <div class="metric-label">Performance</div>
+                    </div>
+                    <div class="metric-trend positive" id="systemTrend">
+                        <span class="trend-icon">✓</span>
+                        <span class="trend-value">Optimal</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modules d'accès rapide -->
+            <div class="quick-access-section">
+                <h3 class="section-title">
+                    <span class="section-icon">⚡</span>
+                    Accès Rapide
+                </h3>
+                <div class="quick-access-grid">
+                    <div class="quick-access-card" data-module="facturation" data-action="invoice">
+                        <div class="card-icon">📝</div>
+                        <h4 class="card-title">Nouvelle Facture</h4>
+                        <p class="card-description">Créer une nouvelle facture électronique certifiée</p>
+                    </div>
+
+                    <div class="quick-access-card" data-module="gestion" data-action="clients">
+                        <div class="card-icon">👤</div>
+                        <h4 class="card-title">Gestion Clients</h4>
+                        <p class="card-description">Ajouter ou modifier vos clients</p>
+                    </div>
+
+                    <div class="quick-access-card" data-module="facturation" data-action="history">
+                        <div class="card-icon">📈</div>
+                        <h4 class="card-title">Historique</h4>
+                        <p class="card-description">Consulter l'historique des factures</p>
+                    </div>
+
+                    <div class="quick-access-card" data-module="certification" data-action="certificates">
+                        <div class="card-icon">📜</div>
+                        <h4 class="card-title">Certificats</h4>
+                        <p class="card-description">Gérer vos certificats de signature</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section d'activité récente -->
+            <div class="recent-activity-section">
+                <h3 class="section-title">
+                    <span class="section-icon">🕒</span>
+                    Activité Récente
+                </h3>
+                <div class="activity-list" id="activityList">
+                    <div class="activity-item loading">
+                        <div class="activity-icon">⏳</div>
+                        <div class="activity-content">
+                            <div class="activity-text">Chargement des données...</div>
+                            <div class="activity-time">--</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- JavaScript modulaire -->
+    <script src="js/utilities.js"></script>
+    <script src="js/enhanced-pages.js"></script>
+    <script>
+        // 🚀 Système de dashboard modernisé
+        class FNEDashboard {
+            constructor() {
+                this.isInitialized = false;
+                this.modules = new Map();
+                this.currentModule = 'dashboard';
+                this.loadingProgress = 0;
+                
+                this.init();
+            }
+
+            async init() {
+                console.log('🎯 Initialisation du dashboard FNE...');
+                
+                // Simulation de chargement progressif
+                await this.showLoadingProgress();
+                
+                // Initialisation des composants
+                this.setupEventListeners();
+                this.loadSystemStatus();
+                this.loadMetrics();
+                this.loadRecentActivity();
+                
+                // Finalisation
+                this.hideLoading();
+                this.isInitialized = true;
+                
+                console.log('✅ Dashboard FNE initialisé avec succès');
+            }
+
+            async showLoadingProgress() {
+                const steps = [
+                    { text: 'Connexion au serveur...', progress: 20 },
+                    { text: 'Chargement des modules...', progress: 40 },
+                    { text: 'Vérification des permissions...', progress: 60 },
+                    { text: 'Chargement des données...', progress: 80 },
+                    { text: 'Finalisation...', progress: 100 }
+                ];
+
+                for (const step of steps) {
+                    await this.updateLoadingProgress(step.text, step.progress);
+                    await this.delay(300);
+                }
+            }
+
+            updateLoadingProgress(text, progress) {
+                return new Promise(resolve => {
+                    const textElement = document.querySelector('.loading-text');
+                    const progressElement = document.getElementById('loadingProgress');
+                    
+                    if (textElement) textElement.textContent = text;
+                    if (progressElement) progressElement.style.width = `${progress}%`;
+                    
+                    setTimeout(resolve, 100);
+                });
+            }
+
+            delay(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+
+            hideLoading() {
+                const loading = document.getElementById('loading-overlay');
+                if (loading) {
+                    loading.style.opacity = '0';
+                    setTimeout(() => {
+                        loading.style.display = 'none';
+                    }, 300);
+                }
+            }
+
+            setupEventListeners() {
+                // Navigation modulaire
+                document.addEventListener('click', (e) => {
+                    const moduleLink = e.target.closest('[data-module]');
+                    if (moduleLink) {
+                        e.preventDefault();
+                        const module = moduleLink.dataset.module;
+                        const action = moduleLink.dataset.action;
+                        this.loadModule(module, action);
+                    }
+                });
+
+                // Dropdowns de navigation
+                document.querySelectorAll('.dropdown-toggle').forEach(toggle => {
+                    toggle.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const dropdown = toggle.closest('.dropdown');
+                        this.toggleDropdown(dropdown);
+                    });
+                });
+
+                // Actions du header
+                document.getElementById('refreshBtn')?.addEventListener('click', () => {
+                    this.refreshData();
+                });
+
+                document.getElementById('logoutBtn')?.addEventListener('click', () => {
+                    this.logout();
+                });
+
+                // Fermer dropdowns en cliquant ailleurs
+                document.addEventListener('click', (e) => {
+                    if (!e.target.closest('.dropdown')) {
+                        document.querySelectorAll('.dropdown').forEach(dropdown => {
+                            dropdown.classList.remove('active');
+                        });
+                    }
+                });
+            }
+
+            toggleDropdown(dropdown) {
+                // Fermer autres dropdowns
+                document.querySelectorAll('.dropdown').forEach(other => {
+                    if (other !== dropdown) {
+                        other.classList.remove('active');
+                    }
+                });
+
+                // Toggle celui-ci
+                dropdown.classList.toggle('active');
+            }
+
+            async loadSystemStatus() {
+                const statusIndicator = document.getElementById('systemStatus');
+
+                try {
+                    const response = await fetch('/health');
+                    const data = await response.json();
+
+                    if (data.status === 'ok') {
+                        statusIndicator.style.background = 'var(--success-color)';
+                        statusIndicator.title = 'Système opérationnel';
+                    } else {
+                        statusIndicator.style.background = 'var(--warning-color)';
+                        statusIndicator.title = 'Maintenance en cours';
+                    }
+                } catch (error) {
+                    console.warn('Erreur status système:', error);
+                    statusIndicator.style.background = 'var(--warning-color)';
+                    statusIndicator.title = 'Vérification en cours';
+                }
+            }
+
+            async loadMetrics() {
+                // Simulation de chargement des métriques
+                const metrics = {
+                    invoices: { count: 142, trend: '+12%' },
+                    revenue: { amount: '€15,240', trend: '+8%' },
+                    clients: { count: 28, trend: '+2' },
+                    system: { health: '98%', trend: 'Optimal' }
+                };
+
+                // Animation des métriques
+                setTimeout(() => {
+                    document.getElementById('invoicesCount').textContent = metrics.invoices.count;
+                    document.getElementById('invoicesTrend').querySelector('.trend-value').textContent = metrics.invoices.trend;
+                    
+                    document.getElementById('revenueAmount').textContent = metrics.revenue.amount;
+                    document.getElementById('revenueTrend').querySelector('.trend-value').textContent = metrics.revenue.trend;
+                    
+                    document.getElementById('clientsCount').textContent = metrics.clients.count;
+                    document.getElementById('clientsTrend').querySelector('.trend-value').textContent = metrics.clients.trend;
+                    
+                    document.getElementById('systemHealth').textContent = metrics.system.health;
+                }, 500);
+            }
+
+            async loadRecentActivity() {
+                const activityList = document.getElementById('activityList');
+                
+                const activities = [
+                    { icon: '📝', text: 'Nouvelle facture créée #FAC-2024-142', time: 'Il y a 5 min' },
+                    { icon: '✅', text: 'Facture #FAC-2024-141 signée électroniquement', time: 'Il y a 12 min' },
+                    { icon: '👤', text: 'Nouveau client ajouté: SARL TechnoFutur', time: 'Il y a 25 min' },
+                    { icon: '🔄', text: 'Synchronisation des données terminée', time: 'Il y a 1h' }
+                ];
+
+                setTimeout(() => {
+                    activityList.innerHTML = activities.map(activity => `
+                        <div class="activity-item">
+                            <div class="activity-icon">${activity.icon}</div>
+                            <div class="activity-content">
+                                <div class="activity-text">${activity.text}</div>
+                                <div class="activity-time">${activity.time}</div>
+                            </div>
+                        </div>
+                    `).join('');
+                }, 800);
+            }
+
+            loadModule(module, action) {
+                console.log(`🔗 Navigation: ${module}${action ? ` > ${action}` : ''}`);
+                
+                // Mise à jour de l'état actif de la navigation
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.classList.remove('active');
+                });
+
+                const activeLink = document.querySelector(`[data-module="${module}"]`);
+                if (activeLink && !activeLink.closest('.dropdown-menu')) {
+                    activeLink.classList.add('active');
+                }
+
+                this.currentModule = module;
+                
+                // Ici on peut charger dynamiquement les modules
+                this.showModuleContent(module, action);
+            }
+
+            showModuleContent(module, action) {
+                const mainContent = document.getElementById('mainContent');
+                
+                // Message temporaire en attendant le chargement du module
+                const tempContent = `
+                    <div class="module-loading">
+                        <div class="loading-container">
+                            <div class="loading-spinner"></div>
+                            <h3>Chargement du module "${module}"${action ? ` > ${action}` : ''}</h3>
+                            <p>Préparation de l'interface...</p>
+                        </div>
+                    </div>
+                `;
+                
+                mainContent.innerHTML = tempContent;
+                
+                // Simulation de chargement
+                setTimeout(() => {
+                    const moduleContent = this.getModuleContent(module, action);
+                    mainContent.innerHTML = moduleContent;
+                }, 1000);
+            }
+
+            getModuleContent(module, action) {
+                // Contenu temporaire pour chaque module
+                const moduleContents = {
+                    'dashboard': this.getDashboardContent(),
+                    'facturation': this.getFacturationContent(action),
+                    'gestion': this.getGestionContent(action),
+                    'configuration': this.getConfigurationContent(action),
+                    'certification': this.getCertificationContent(action),
+                    'monitoring': this.getMonitoringContent(action),
+                    'outils': this.getOutilsContent(action)
+                };
+
+                return moduleContents[module] || this.getDefaultContent(module, action);
+            }
+
+            getDashboardContent() {
+                // Retourner le contenu original du dashboard
+                return document.querySelector('.dashboard-container').outerHTML;
+            }
+
+            getFacturationContent(action) {
+                return `
+                    <div class="module-container">
+                        <div class="module-header">
+                            <h2>💰 Module Facturation</h2>
+                            <p>Action: ${action || 'Vue générale'}</p>
+                        </div>
+                        <div class="module-content">
+                            <p>Module de facturation en cours de développement...</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            getGestionContent(action) {
+                return `
+                    <div class="module-container">
+                        <div class="module-header">
+                            <h2>👥 Module Gestion</h2>
+                            <p>Action: ${action || 'Vue générale'}</p>
+                        </div>
+                        <div class="module-content">
+                            <p>Module de gestion en cours de développement...</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            getConfigurationContent(action) {
+                return `
+                    <div class="module-container">
+                        <div class="module-header">
+                            <h2>⚙️ Module Configuration</h2>
+                            <p>Action: ${action || 'Vue générale'}</p>
+                        </div>
+                        <div class="module-content">
+                            <p>Module de configuration en cours de développement...</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            getCertificationContent(action) {
+                return `
+                    <div class="module-container">
+                        <div class="module-header">
+                            <h2>📋 Module Certification</h2>
+                            <p>Action: ${action || 'Vue générale'}</p>
+                        </div>
+                        <div class="module-content">
+                            <p>Module de certification en cours de développement...</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            getMonitoringContent(action) {
+                return `
+                    <div class="module-container">
+                        <div class="module-header">
+                            <h2>📊 Module Monitoring</h2>
+                            <p>Action: ${action || 'Vue générale'}</p>
+                        </div>
+                        <div class="module-content">
+                            <p>Module de monitoring en cours de développement...</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            getOutilsContent(action) {
+                return `
+                    <div class="module-container">
+                        <div class="module-header">
+                            <h2>🛠️ Module Outils</h2>
+                            <p>Action: ${action || 'Vue générale'}</p>
+                        </div>
+                        <div class="module-content">
+                            <p>Module d'outils en cours de développement...</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            getDefaultContent(module, action) {
+                return `
+                    <div class="module-container">
+                        <div class="module-header">
+                            <h2>Module: ${module}</h2>
+                            <p>Action: ${action || 'Non spécifiée'}</p>
+                        </div>
+                        <div class="module-content">
+                            <p>Ce module est en cours de développement.</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            async refreshData() {
+                console.log('🔄 Actualisation des données...');
+                
+                // Afficher un indicateur de chargement
+                const refreshBtn = document.getElementById('refreshBtn');
+                const originalContent = refreshBtn.innerHTML;
+                refreshBtn.innerHTML = '<span class="btn-icon spinning">🔄</span>';
+                refreshBtn.disabled = true;
+
+                try {
+                    await this.loadSystemStatus();
+                    await this.loadMetrics();
+                    await this.loadRecentActivity();
+                    
+                    // Message de succès temporaire
+                    this.showNotification('Données mises à jour', 'success');
+                } catch (error) {
+                    console.error('Erreur lors de l\'actualisation:', error);
+                    this.showNotification('Erreur lors de l\'actualisation', 'error');
+                }
+
+                // Restaurer le bouton
+                setTimeout(() => {
+                    refreshBtn.innerHTML = originalContent;
+                    refreshBtn.disabled = false;
+                }, 1000);
+            }
+
+            showNotification(message, type = 'info') {
+                const notification = document.createElement('div');
+                notification.className = `notification notification-${type}`;
+                notification.innerHTML = `
+                    <span class="notification-icon">${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'}</span>
+                    <span class="notification-text">${message}</span>
+                `;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.classList.add('show');
+                }, 100);
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                    setTimeout(() => notification.remove(), 300);
+                }, 3000);
+            }
+
+            logout() {
+                if (confirm('Êtes-vous sûr de vouloir vous déconnecter ?')) {
+                    console.log('🚪 Déconnexion...');
+                    localStorage.removeItem('fne_token');
+                    window.location.href = '/';
+                }
+            }
+        }
+
+        // Initialisation globale
+        document.addEventListener('DOMContentLoaded', () => {
+            // Vérifier l'authentification
+            const token = localStorage.getItem('fne_token');
+            if (!token) {
+                console.log('❌ Token manquant, redirection vers la page d\'accueil...');
+                window.location.href = '/';
+                return;
+            }
+
+            // Initialiser le dashboard
+            window.dashboard = new FNEDashboard();
+            
+            console.log('✅ Dashboard FNE prêt');
+        });
+
+        // Health check périodique
+        setInterval(() => {
+            if (window.dashboard && window.dashboard.isInitialized) {
+                window.dashboard.loadSystemStatus();
+            }
+        }, 30000); // Toutes les 30 secondes
+
+        // Styles CSS pour les animations
+        const style = document.createElement('style');
+        style.textContent = `
+            .spinning {
+                animation: spin 1s linear infinite;
+            }
+
+            @keyframes spin {
+                from { transform: rotate(0deg); }
+                to { transform: rotate(360deg); }
+            }
+
+            .notification {
+                position: fixed;
+                top: 100px;
+                right: 20px;
+                background: white;
+                border-radius: var(--radius-md);
+                box-shadow: var(--shadow-lg);
+                padding: 12px 16px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                transform: translateX(100%);
+                opacity: 0;
+                transition: all 0.3s var(--easing-smooth);
+                z-index: 1000;
+                border-left: 4px solid var(--info);
+            }
+
+            .notification.show {
+                transform: translateX(0);
+                opacity: 1;
+            }
+
+            .notification-success {
+                border-left-color: var(--success-color);
+            }
+
+            .notification-error {
+                border-left-color: var(--error);
+            }
+
+            .module-loading {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                min-height: 400px;
+            }
+
+            .loading-container {
+                text-align: center;
+            }
+
+            .loading-container h3 {
+                margin: 16px 0 8px;
+                color: var(--text-primary);
+            }
+
+            .loading-container p {
+                color: var(--text-secondary);
+                margin: 0;
+            }
+        `;
+        document.head.appendChild(style);
+
+        console.log('📊 Scripts du dashboard FNE chargés');
+    </script>
+    
+    <!-- Script de gestion de l'application -->
+    <script src="js/app.js"></script>
+</body>
+</html>

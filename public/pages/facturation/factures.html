@@ -1,0 +1,65 @@
+<div class="factures-page">
+    <div class="page-header">
+        <h1>Gestion des Factures</h1>
+        <div class="page-actions">
+            <button class="btn btn-secondary" id="importBtn">
+                <i class="fas fa-upload"></i>
+                Importer
+            </button>
+            <button class="btn btn-primary" id="newFactureBtn">
+                <i class="fas fa-plus"></i>
+                Nouvelle facture
+            </button>
+        </div>
+    </div>
+
+    <div class="filters-section">
+        <div class="filter-group">
+            <label for="statutFilter">Statut</label>
+            <select id="statutFilter">
+                <option value="">Tous les statuts</option>
+                <option value="draft">Brouillon</option>
+                <option value="signed">Signée</option>
+                <option value="cancelled">Annulée</option>
+                <option value="refunded">Remboursée</option>
+            </select>
+        </div>
+        
+        <div class="filter-group">
+            <label for="dateFilter">Date</label>
+            <input type="date" id="dateFilter">
+        </div>
+        
+        <div class="filter-group">
+            <label for="searchFilter">Recherche</label>
+            <input type="text" id="searchFilter" placeholder="Numéro, client...">
+        </div>
+        
+        <button class="btn btn-outline" id="resetFilters">
+            <i class="fas fa-times"></i>
+            Réinitialiser
+        </button>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Numéro</th>
+                    <th>Date</th>
+                    <th>Client</th>
+                    <th>Montant</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="facturesTableBody">
+                <!-- Données chargées dynamiquement -->
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination" id="facturesPagination">
+        <!-- Pagination chargée dynamiquement -->
+    </div>
+</div>

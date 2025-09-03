@@ -1,0 +1,130 @@
+<div class="synchronisation-page">
+    <div class="page-header">
+        <h1>Synchronisation DGI</h1>
+        <div class="page-actions">
+            <button class="btn btn-primary" id="syncNowBtn">
+                <i class="fas fa-sync"></i>
+                Synchroniser maintenant
+            </button>
+        </div>
+    </div>
+
+    <div class="sync-status">
+        <div class="status-card">
+            <div class="status-icon">
+                <i class="fas fa-check-circle text-success" id="syncStatusIcon"></i>
+            </div>
+            <div class="status-content">
+                <h3 id="syncStatusTitle">Synchronisation à jour</h3>
+                <p id="syncStatusText">Dernière synchronisation : <span id="lastSyncTime">-</span></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="sync-options">
+        <div class="option-card">
+            <div class="option-header">
+                <h3>Synchronisation automatique</h3>
+                <label class="switch">
+                    <input type="checkbox" id="autoSyncEnabled">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="option-content">
+                <p>Synchronise automatiquement les données avec la DGI à intervalle régulier.</p>
+                <div class="sync-interval" id="syncIntervalSection">
+                    <label for="syncInterval">Intervalle (heures)</label>
+                    <select id="syncInterval">
+                        <option value="1">1 heure</option>
+                        <option value="6">6 heures</option>
+                        <option value="12" selected>12 heures</option>
+                        <option value="24">24 heures</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="option-card">
+            <div class="option-header">
+                <h3>Types de données à synchroniser</h3>
+            </div>
+            <div class="option-content">
+                <div class="checkbox-group">
+                    <label class="checkbox-option">
+                        <input type="checkbox" id="syncFactures" checked>
+                        <span>Factures signées</span>
+                    </label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" id="syncAnnulations" checked>
+                        <span>Annulations</span>
+                    </label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" id="syncRemboursements" checked>
+                        <span>Remboursements</span>
+                    </label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" id="syncParametres">
+                        <span>Paramètres entreprise</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="sync-progress" id="syncProgressSection" style="display: none;">
+        <div class="progress-header">
+            <h3>Synchronisation en cours...</h3>
+            <button class="btn btn-outline btn-sm" id="cancelSyncBtn">
+                <i class="fas fa-times"></i>
+                Annuler
+            </button>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="syncProgressFill"></div>
+        </div>
+        <div class="progress-details">
+            <span id="syncProgressText">Initialisation...</span>
+            <span id="syncProgressPercent">0%</span>
+        </div>
+    </div>
+
+    <div class="sync-history">
+        <div class="section-header">
+            <h3>Historique des synchronisations</h3>
+            <button class="btn btn-outline btn-sm" id="refreshHistoryBtn">
+                <i class="fas fa-refresh"></i>
+                Actualiser
+            </button>
+        </div>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Date/Heure</th>
+                        <th>Type</th>
+                        <th>Statut</th>
+                        <th>Éléments</th>
+                        <th>Durée</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="syncHistoryBody">
+                    <!-- Historique chargé dynamiquement -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="sync-errors" id="syncErrorsSection" style="display: none;">
+        <div class="section-header">
+            <h3>Erreurs de synchronisation</h3>
+            <button class="btn btn-outline btn-sm" id="clearErrorsBtn">
+                <i class="fas fa-trash"></i>
+                Effacer les erreurs
+            </button>
+        </div>
+        <div class="errors-list" id="syncErrorsList">
+            <!-- Erreurs chargées dynamiquement -->
+        </div>
+    </div>
+</div>

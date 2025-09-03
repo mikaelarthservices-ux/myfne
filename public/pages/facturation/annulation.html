@@ -1,0 +1,87 @@
+<div class="annulation-page">
+    <div class="page-header">
+        <h1>Annulation de Factures</h1>
+        <div class="page-actions">
+            <button class="btn btn-danger" id="processAnnulationBtn" disabled>
+                <i class="fas fa-ban"></i>
+                Traiter l'annulation
+            </button>
+        </div>
+    </div>
+
+    <div class="annulation-form">
+        <div class="form-section">
+            <h3>Rechercher une facture</h3>
+            <div class="search-group">
+                <input type="text" id="factureSearch" placeholder="Numéro de facture ou référence">
+                <button class="btn btn-primary" id="searchFactureBtn">
+                    <i class="fas fa-search"></i>
+                    Rechercher
+                </button>
+            </div>
+        </div>
+
+        <div class="facture-details" id="factureDetails" style="display: none;">
+            <h3>Détails de la facture</h3>
+            <div class="details-grid">
+                <div class="detail-item">
+                    <label>Numéro</label>
+                    <span id="factureNumero">-</span>
+                </div>
+                <div class="detail-item">
+                    <label>Date</label>
+                    <span id="factureDate">-</span>
+                </div>
+                <div class="detail-item">
+                    <label>Client</label>
+                    <span id="factureClient">-</span>
+                </div>
+                <div class="detail-item">
+                    <label>Montant</label>
+                    <span id="factureMontant">-</span>
+                </div>
+                <div class="detail-item">
+                    <label>Statut</label>
+                    <span id="factureStatut">-</span>
+                </div>
+            </div>
+
+            <div class="annulation-reason">
+                <label for="annulationReason">Motif d'annulation *</label>
+                <select id="annulationReason" required>
+                    <option value="">Sélectionner un motif</option>
+                    <option value="error_data">Erreur dans les données</option>
+                    <option value="duplicate">Facture en double</option>
+                    <option value="client_request">Demande du client</option>
+                    <option value="technical_error">Erreur technique</option>
+                    <option value="other">Autre</option>
+                </select>
+            </div>
+
+            <div class="annulation-comment">
+                <label for="annulationComment">Commentaire</label>
+                <textarea id="annulationComment" rows="4" placeholder="Détails supplémentaires..."></textarea>
+            </div>
+        </div>
+    </div>
+
+    <div class="annulation-history">
+        <h3>Historique des annulations</h3>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Facture</th>
+                        <th>Motif</th>
+                        <th>Utilisateur</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody id="annulationHistoryBody">
+                    <!-- Historique chargé dynamiquement -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

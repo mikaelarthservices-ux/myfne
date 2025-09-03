@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administration FNE - Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="css/admin-modern.css">
+    <link rel="stylesheet" href="css/modules.css">
+    
+    <style>
+        .main-dashboard {
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease;
+        }
+        .loading-overlay {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: #f8fafc;
+        }
+    </style>
+</head>
+<body class="admin-dashboard">
+    <!-- Top Navigation Bar -->
+    <nav class="top-navbar">
+        <div class="navbar-brand">
+            <div class="brand-logo">
+                <div class="logo-icon">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                </div>
+                <div class="brand-info">
+                    <h1 class="brand-title">FNE Administration</h1>
+                    <span class="brand-subtitle">Système de Gestion des Factures Électroniques</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="navbar-center">
+            <div class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" placeholder="Rechercher une facture, un client..." class="global-search">
+            </div>
+        </div>
+        
+        <div class="navbar-actions">
+            <div class="notification-bell">
+                <i class="fas fa-bell"></i>
+                <span class="notification-badge">3</span>
+            </div>
+            <div class="user-menu">
+                <div class="user-avatar">
+                    <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMjAiIGZpbGw9IiM2NjdlZWEiLz4KPHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmZmZmZiIgeD0iMTAiIHk9IjEwIj4KPHA...=" alt="Avatar" class="avatar-img">
+                </div>
+                <div class="user-info">
+                    <span class="username" id="username">Administrateur</span>
+                    <span class="user-role" id="userRole">Super Admin</span>
+                </div>
+                <div class="user-dropdown">
+                    <i class="fas fa-chevron-down"></i>
+                    <div class="dropdown-menu">
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-user"></i>
+                            Profil
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-cog"></i>
+                            Paramètres
+                        </a>
+                        <hr class="dropdown-divider">
+                        <a href="#" class="dropdown-item logout" onclick="FNEManager.logout()">
+                            <i class="fas fa-sign-out-alt"></i>
+                            Déconnexion
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Modern Sidebar Navigation -->
+    <aside class="modern-sidebar">
+        <div class="sidebar-content">
+            <!-- Quick Stats Panel -->
+            <div class="sidebar-stats">
+                <div class="stat-card mini">
+                    <div class="stat-icon success">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="sidebarValidated">0</span>
+                        <span class="stat-label">Validées</span>
+                    </div>
+                </div>
+                <div class="stat-card mini">
+                    <div class="stat-icon warning">
+                        <i class="fas fa-hourglass-half"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-number" id="sidebarPending">0</span>
+                        <span class="stat-label">En attente</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Menu -->
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <h3 class="nav-section-title">Principal</h3>
+                    <ul class="nav-list">
+                        <li class="nav-item active" data-module="dashboard">
+                            <a href="#" class="nav-link">
+                                <div class="nav-icon">
+                                    <i class="fas fa-chart-pie"></i>
+                                </div>
+                                <span class="nav-text">Tableau de Bord</span>
+                                <div class="nav-indicator"></div>
+                            </a>
+                        </li>
+                        <li class="nav-item" data-module="facturation">
+                            <a href="#" class="nav-link">
+                                <div class="nav-icon">
+                                    <i class="fas fa-file-invoice-dollar"></i>
+                                </div>
+                                <span class="nav-text">Facturation</span>
+                                <span class="nav-badge">12</span>
+                            </a>
+                        </li>
+                        <li class="nav-item" data-module="clients">
+                            <a href="#" class="nav-link">
+                                <div class="nav-icon">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <span class="nav-text">Clients</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="nav-section">
+                    <h3 class="nav-section-title">Gestion</h3>
+                    <ul class="nav-list">
+                        <li class="nav-item" data-module="certification">
+                            <a href="#" class="nav-link">
+                                <div class="nav-icon">
+                                    <i class="fas fa-certificate"></i>
+                                </div>
+                                <span class="nav-text">Certification</span>
+                            </a>
+                        </li>
+                        <li class="nav-item" data-module="validation">
+                            <a href="#" class="nav-link">
+                                <div class="nav-icon">
+                                    <i class="fas fa-check-double"></i>
+                                </div>
+                                <span class="nav-text">Validation</span>
+                            </a>
+                        </li>
+                        <li class="nav-item" data-module="reports">
+                            <a href="#" class="nav-link">
+                                <div class="nav-icon">
+                                    <i class="fas fa-chart-bar"></i>
+                                </div>
+                                <span class="nav-text">Rapports</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="nav-section">
+                    <h3 class="nav-section-title">Système</h3>
+                    <ul class="nav-list">
+                        <li class="nav-item" data-module="monitoring">
+                            <a href="#" class="nav-link">
+                                <div class="nav-icon">
+                                    <i class="fas fa-activity"></i>
+                                </div>
+                                <span class="nav-text">Monitoring</span>
+                                <div class="status-dot online"></div>
+                            </a>
+                        </li>
+                        <li class="nav-item" data-module="configuration">
+                            <a href="#" class="nav-link">
+                                <div class="nav-icon">
+                                    <i class="fas fa-cogs"></i>
+                                </div>
+                                <span class="nav-text">Configuration</span>
+                            </a>
+                        </li>
+                        <li class="nav-item" data-module="outils">
+                            <a href="#" class="nav-link">
+                                <div class="nav-icon">
+                                    <i class="fas fa-toolbox"></i>
+                                </div>
+                                <span class="nav-text">Outils</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+        
+        <!-- Sidebar Footer -->
+        <div class="sidebar-footer">
+            <div class="system-status">
+                <div class="status-indicator">
+                    <div class="status-dot online"></div>
+                    <span class="status-text">Système opérationnel</span>
+                </div>
+                <div class="api-status">
+                    <i class="fas fa-server"></i>
+                    <span>API DGI</span>
+                    <span class="status-badge success">Connecté</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Modern Main Content -->
+    <main class="main-dashboard">
+        <div class="dashboard-container">
+            <!-- Breadcrumb and Page Header -->
+            <div class="page-header">
+                <div class="breadcrumb-nav">
+                    <i class="fas fa-home"></i>
+                    <span class="breadcrumb-item">Administration</span>
+                    <i class="fas fa-chevron-right"></i>
+                    <span class="breadcrumb-item active" id="current-page">Tableau de Bord</span>
+                </div>
+                <div class="page-actions">
+                    <button class="action-btn secondary">
+                        <i class="fas fa-download"></i>
+                        Exporter
+                    </button>
+                    <button class="action-btn primary">
+                        <i class="fas fa-plus"></i>
+                        Nouvelle Facture
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dynamic Module Content -->
+            <div id="module-content" class="module-content">
+                
+                <!-- Dashboard Module -->
+                <div id="dashboard-module" class="module active">
+                    <!-- KPI Cards Row -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card primary">
+                            <div class="kpi-header">
+                                <div class="kpi-icon">
+                                    <i class="fas fa-file-invoice"></i>
+                                </div>
+                                <div class="kpi-trend up">
+                                    <i class="fas fa-arrow-up"></i>
+                                    <span>+12%</span>
+                                </div>
+                            </div>
+                            <div class="kpi-content">
+                                <h3 class="kpi-value" id="totalInvoices">2,847</h3>
+                                <p class="kpi-label">Factures Totales</p>
+                                <span class="kpi-sublabel">Ce mois</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card success">
+                            <div class="kpi-header">
+                                <div class="kpi-icon">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <div class="kpi-trend up">
+                                    <i class="fas fa-arrow-up"></i>
+                                    <span>+8%</span>
+                                </div>
+                            </div>
+                            <div class="kpi-content">
+                                <h3 class="kpi-value" id="validatedInvoices">2,630</h3>
+                                <p class="kpi-label">Factures Validées</p>
+                                <span class="kpi-sublabel">92.4% de réussite</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card warning">
+                            <div class="kpi-header">
+                                <div class="kpi-icon">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="kpi-trend stable">
+                                    <i class="fas fa-minus"></i>
+                                    <span>0%</span>
+                                </div>
+                            </div>
+                            <div class="kpi-content">
+                                <h3 class="kpi-value" id="pendingInvoices">187</h3>
+                                <p class="kpi-label">En Attente</p>
+                                <span class="kpi-sublabel">Nécessite action</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card danger">
+                            <div class="kpi-header">
+                                <div class="kpi-icon">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                                <div class="kpi-trend down">
+                                    <i class="fas fa-arrow-down"></i>
+                                    <span>-15%</span>
+                                </div>
+                            </div>
+                            <div class="kpi-content">
+                                <h3 class="kpi-value" id="errorInvoices">30</h3>
+                                <p class="kpi-label">Erreurs</p>
+                                <span class="kpi-sublabel">En cours de résolution</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Dashboard Grid -->
+                    <div class="dashboard-grid">
+                        <!-- Chart Panel -->
+                        <div class="dashboard-panel chart-panel">
+                            <div class="panel-header">
+                                <h3 class="panel-title">
+                                    <i class="fas fa-chart-area"></i>
+                                    Évolution des Factures
+                                </h3>
+                                <div class="panel-actions">
+                                    <select class="period-selector">
+                                        <option value="7d">7 derniers jours</option>
+                                        <option value="30d" selected>30 derniers jours</option>
+                                        <option value="90d">3 derniers mois</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="panel-content">
+                                <div class="chart-placeholder">
+                                    <div class="chart-mock">
+                                        <div class="chart-bars">
+                                            <div class="bar" style="height: 60%"></div>
+                                            <div class="bar" style="height: 80%"></div>
+                                            <div class="bar" style="height: 45%"></div>
+                                            <div class="bar" style="height: 90%"></div>
+                                            <div class="bar" style="height: 70%"></div>
+                                            <div class="bar" style="height: 85%"></div>
+                                            <div class="bar" style="height: 95%"></div>
+                                        </div>
+                                        <div class="chart-legend">
+                                            <div class="legend-item">
+                                                <span class="legend-color primary"></span>
+                                                <span>Factures créées</span>
+                                            </div>
+                                            <div class="legend-item">
+                                                <span class="legend-color success"></span>
+                                                <span>Factures validées</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Activity Panel -->
+                        <div class="dashboard-panel activity-panel">
+                            <div class="panel-header">
+                                <h3 class="panel-title">
+                                    <i class="fas fa-history"></i>
+                                    Activité Récente
+                                </h3>
+                                <a href="#" class="panel-link">Voir tout</a>
+                            </div>
+                            <div class="panel-content">
+                                <div class="activity-timeline">
+                                    <div class="activity-item">
+                                        <div class="activity-avatar success">
+                                            <i class="fas fa-check"></i>
+                                        </div>
+                                        <div class="activity-content">
+                                            <p class="activity-title">Facture #FNE-2025-0001 validée</p>
+                                            <p class="activity-description">Client: SARL TECH SOLUTIONS - 875,000 FCFA</p>
+                                            <span class="activity-time">Il y a 5 minutes</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="activity-item">
+                                        <div class="activity-avatar info">
+                                            <i class="fas fa-file-plus"></i>
+                                        </div>
+                                        <div class="activity-content">
+                                            <p class="activity-title">Nouvelle facture créée</p>
+                                            <p class="activity-description">Client: ETS BARRY - 1,250,000 FCFA</p>
+                                            <span class="activity-time">Il y a 12 minutes</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="activity-item">
+                                        <div class="activity-avatar warning">
+                                            <i class="fas fa-exclamation"></i>
+                                        </div>
+                                        <div class="activity-content">
+                                            <p class="activity-title">Erreur de certification</p>
+                                            <p class="activity-description">Facture #FNE-2025-0002 - Vérifier les données</p>
+                                            <span class="activity-time">Il y a 25 minutes</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="activity-item">
+                                        <div class="activity-avatar success">
+                                            <i class="fas fa-sync"></i>
+                                        </div>
+                                        <div class="activity-content">
+                                            <p class="activity-title">Synchronisation DGI réussie</p>
+                                            <p class="activity-description">47 factures synchronisées avec succès</p>
+                                            <span class="activity-time">Il y a 1 heure</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions Panel -->
+                        <div class="dashboard-panel actions-panel">
+                            <div class="panel-header">
+                                <h3 class="panel-title">
+                                    <i class="fas fa-bolt"></i>
+                                    Actions Rapides
+                                </h3>
+                            </div>
+                            <div class="panel-content">
+                                <div class="quick-actions-grid">
+                                    <button class="quick-action-btn primary" onclick="FNEManager.showModule('facturation')">
+                                        <div class="action-icon">
+                                            <i class="fas fa-plus"></i>
+                                        </div>
+                                        <span class="action-label">Nouvelle Facture</span>
+                                    </button>
+                                    
+                                    <button class="quick-action-btn success" onclick="FNEManager.showModule('certification')">
+                                        <div class="action-icon">
+                                            <i class="fas fa-certificate"></i>
+                                        </div>
+                                        <span class="action-label">Certifier</span>
+                                    </button>
+                                    
+                                    <button class="quick-action-btn info" onclick="FNEManager.showModule('reports')">
+                                        <div class="action-icon">
+                                            <i class="fas fa-chart-bar"></i>
+                                        </div>
+                                        <span class="action-label">Rapport</span>
+                                    </button>
+                                    
+                                    <button class="quick-action-btn warning" onclick="FNEManager.runSync()">
+                                        <div class="action-icon">
+                                            <i class="fas fa-sync-alt"></i>
+                                        </div>
+                                        <span class="action-label">Synchroniser</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- System Status Panel -->
+                        <div class="dashboard-panel status-panel">
+                            <div class="panel-header">
+                                <h3 class="panel-title">
+                                    <i class="fas fa-server"></i>
+                                    État du Système
+                                </h3>
+                            </div>
+                            <div class="panel-content">
+                                <div class="status-items">
+                                    <div class="status-item">
+                                        <div class="status-indicator online"></div>
+                                        <div class="status-info">
+                                            <span class="status-label">API DGI</span>
+                                            <span class="status-value">Connecté</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="status-item">
+                                        <div class="status-indicator online"></div>
+                                        <div class="status-info">
+                                            <span class="status-label">Base de données</span>
+                                            <span class="status-value">Opérationnelle</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="status-item">
+                                        <div class="status-indicator warning"></div>
+                                        <div class="status-info">
+                                            <span class="status-label">Stockage</span>
+                                            <span class="status-value">75% utilisé</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="status-item">
+                                        <div class="status-indicator online"></div>
+                                        <div class="status-info">
+                                            <span class="status-label">Dernière sync</span>
+                                            <span class="status-value">Il y a 5 min</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modern Facturation Module -->
+                <div id="facturation-module" class="module">
+                    <div class="module-header-modern">
+                        <div class="module-title-section">
+                            <div class="module-icon">
+                                <i class="fas fa-file-invoice-dollar"></i>
+                            </div>
+                            <div class="module-title-info">
+                                <h2>Module Facturation</h2>
+                                <p>Création et gestion avancée des factures électroniques</p>
+                            </div>
+                        </div>
+                        <div class="module-actions">
+                            <button class="btn secondary">
+                                <i class="fas fa-download"></i>
+                                Exporter
+                            </button>
+                            <button class="btn primary">
+                                <i class="fas fa-plus"></i>
+                                Nouvelle Facture
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="module-content-modern">
+                        <!-- Creation Form -->
+                        <div class="form-panel modern">
+                            <div class="panel-header">
+                                <h3><i class="fas fa-plus-circle"></i> Création de Facture</h3>
+                                <span class="panel-subtitle">Formulaire de création conforme DGI</span>
+                            </div>
+                            
+                            <form id="invoiceForm" class="modern-form">
+                                <div class="form-grid">
+                                    <div class="form-section">
+                                        <h4>Informations Générales</h4>
+                                        <div class="form-row">
+                                            <div class="form-group">
+                                                <label for="invoiceType">Type de Facture *</label>
+                                                <select id="invoiceType" name="invoiceType" required class="modern-select">
+                                                    <option value="">Sélectionner un type</option>
+                                                    <option value="SALE">Facture de Vente</option>
+                                                    <option value="CREDIT">Note de Crédit</option>
+                                                    <option value="AGRICULTURAL">Reçu Agricole</option>
+                                                    <option value="SERVICE">Facture de Service</option>
+                                                </select>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="invoiceDate">Date de Facture *</label>
+                                                <input type="date" id="invoiceDate" name="invoiceDate" required class="modern-input">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-section">
+                                        <h4>Informations Client</h4>
+                                        <div class="form-row">
+                                            <div class="form-group">
+                                                <label for="clientName">Nom du Client *</label>
+                                                <input type="text" id="clientName" name="clientName" required class="modern-input" placeholder="Nom ou raison sociale">
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="clientNif">NIF Client</label>
+                                                <input type="text" id="clientNif" name="clientNif" class="modern-input" placeholder="Numéro d'Identification Fiscale">
+                                            </div>
+                                        </div>
+                                        <div class="form-row">
+                                            <div class="form-group">
+                                                <label for="clientAddress">Adresse</label>
+                                                <textarea id="clientAddress" name="clientAddress" class="modern-textarea" rows="2" placeholder="Adresse complète du client"></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-section">
+                                        <h4>Détails Financiers</h4>
+                                        <div class="form-row">
+                                            <div class="form-group">
+                                                <label for="amountHT">Montant HT *</label>
+                                                <div class="input-with-currency">
+                                                    <input type="number" id="amountHT" name="amountHT" step="0.01" required class="modern-input" placeholder="0.00">
+                                                    <span class="currency">FCFA</span>
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="taxRate">Taux TVA (%)</label>
+                                                <select id="taxRate" name="taxRate" class="modern-select">
+                                                    <option value="0">0%</option>
+                                                    <option value="18" selected>18%</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="form-row">
+                                            <div class="form-group">
+                                                <label for="totalAmount">Montant Total TTC</label>
+                                                <div class="input-with-currency readonly">
+                                                    <input type="number" id="totalAmount" name="totalAmount" step="0.01" readonly class="modern-input calculated" placeholder="0.00">
+                                                    <span class="currency">FCFA</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-actions">
+                                    <button type="button" class="btn secondary">
+                                        <i class="fas fa-eye"></i>
+                                        Aperçu
+                                    </button>
+                                    <button type="submit" class="btn primary">
+                                        <i class="fas fa-save"></i>
+                                        Créer Facture
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <!-- Recent Invoices -->
+                        <div class="table-panel modern">
+                            <div class="panel-header">
+                                <h3><i class="fas fa-list"></i> Factures Récentes</h3>
+                                <div class="panel-filters">
+                                    <select class="filter-select">
+                                        <option value="all">Toutes</option>
+                                        <option value="validated">Validées</option>
+                                        <option value="pending">En attente</option>
+                                        <option value="error">Erreurs</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="table-container">
+                                <table class="modern-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Numéro</th>
+                                            <th>Client</th>
+                                            <th>Date</th>
+                                            <th>Montant</th>
+                                            <th>Statut</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><span class="invoice-number">#FNE-2025-0001</span></td>
+                                            <td>SARL TECH SOLUTIONS</td>
+                                            <td>03/09/2025</td>
+                                            <td><span class="amount">875,000 FCFA</span></td>
+                                            <td><span class="status-badge success">Validée</span></td>
+                                            <td>
+                                                <div class="action-buttons">
+                                                    <button class="btn-icon" title="Voir">
+                                                        <i class="fas fa-eye"></i>
+                                                    </button>
+                                                    <button class="btn-icon" title="Télécharger">
+                                                        <i class="fas fa-download"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="invoice-number">#FNE-2025-0002</span></td>
+                                            <td>ETS BARRY</td>
+                                            <td>03/09/2025</td>
+                                            <td><span class="amount">1,250,000 FCFA</span></td>
+                                            <td><span class="status-badge warning">En attente</span></td>
+                                            <td>
+                                                <div class="action-buttons">
+                                                    <button class="btn-icon" title="Voir">
+                                                        <i class="fas fa-eye"></i>
+                                                    </button>
+                                                    <button class="btn-icon" title="Éditer">
+                                                        <i class="fas fa-edit"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modern Certification Module -->
+                <div id="certification-module" class="module">
+                    <div class="module-header-modern">
+                        <div class="module-title-section">
+                            <div class="module-icon">
+                                <i class="fas fa-certificate"></i>
+                            </div>
+                            <div class="module-title-info">
+                                <h2>Module Certification</h2>
+                                <p>Certification et validation des factures conformes DGI</p>
+                            </div>
+                        </div>
+                        <div class="module-actions">
+                            <button class="btn secondary">
+                                <i class="fas fa-sync-alt"></i>
+                                Synchroniser
+                            </button>
+                            <button class="btn primary">
+                                <i class="fas fa-certificate"></i>
+                                Certifier par lot
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="module-content-modern">
+                        <!-- Certification Status -->
+                        <div class="status-panel large">
+                            <div class="status-header">
+                                <h3><i class="fas fa-shield-alt"></i> État de Certification DGI</h3>
+                            </div>
+                            <div class="status-grid">
+                                <div class="status-card success">
+                                    <div class="status-icon">
+                                        <i class="fas fa-check-circle"></i>
+                                    </div>
+                                    <div class="status-content">
+                                        <h4>Service Disponible</h4>
+                                        <p>API DGI opérationnelle</p>
+                                        <span class="status-time">Dernière vérification: il y a 2 min</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="status-card info">
+                                    <div class="status-icon">
+                                        <i class="fas fa-clock"></i>
+                                    </div>
+                                    <div class="status-content">
+                                        <h4>File d'attente</h4>
+                                        <p>23 factures en attente</p>
+                                        <span class="status-time">Temps estimé: 5 min</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="status-card warning">
+                                    <div class="status-icon">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                    </div>
+                                    <div class="status-content">
+                                        <h4>Attention requise</h4>
+                                        <p>3 factures à corriger</p>
+                                        <span class="status-time">Action nécessaire</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Certification Queue -->
+                        <div class="table-panel modern">
+                            <div class="panel-header">
+                                <h3><i class="fas fa-list-ol"></i> File de Certification</h3>
+                                <div class="panel-actions">
+                                    <button class="btn small primary">
+                                        <i class="fas fa-play"></i>
+                                        Lancer la certification
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="certification-queue">
+                                <div class="queue-item processing">
+                                    <div class="queue-status">
+                                        <div class="status-icon">
+                                            <i class="fas fa-spinner fa-spin"></i>
+                                        </div>
+                                    </div>
+                                    <div class="queue-content">
+                                        <h4>Facture #FNE-2025-0003</h4>
+                                        <p>Client: ENTREPRISE ABC - 2,100,000 FCFA</p>
+                                        <div class="progress-bar">
+                                            <div class="progress-fill" style="width: 65%"></div>
+                                        </div>
+                                        <span class="queue-status-text">Certification en cours... (65%)</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="queue-item pending">
+                                    <div class="queue-status">
+                                        <div class="status-icon">
+                                            <i class="fas fa-clock"></i>
+                                        </div>
+                                    </div>
+                                    <div class="queue-content">
+                                        <h4>Facture #FNE-2025-0004</h4>
+                                        <p>Client: SOCIÉTÉ XYZ - 750,000 FCFA</p>
+                                        <span class="queue-status-text">En attente de traitement</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="queue-item error">
+                                    <div class="queue-status">
+                                        <div class="status-icon">
+                                            <i class="fas fa-exclamation-circle"></i>
+                                        </div>
+                                    </div>
+                                    <div class="queue-content">
+                                        <h4>Facture #FNE-2025-0005</h4>
+                                        <p>Client: SARL DEMO - 450,000 FCFA</p>
+                                        <span class="queue-status-text error">Erreur: NIF client invalide</span>
+                                        <div class="queue-actions">
+                                            <button class="btn small secondary">Corriger</button>
+                                            <button class="btn small primary">Réessayer</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gestion Module -->
+                <div id="gestion-module" class="module">
+                    <div class="module-header">
+                        <h2><i class="fas fa-cogs"></i> Module Gestion</h2>
+                        <p>Gestion des factures et des données</p>
+                    </div>
+                    <div class="module-body">
+                        <div class="management-tools">
+                            <h3>Outils de Gestion</h3>
+                            <div class="tool-grid">
+                                <div class="tool-card">
+                                    <i class="fas fa-search"></i>
+                                    <h4>Recherche Avancée</h4>
+                                    <p>Rechercher dans toutes les factures</p>
+                                </div>
+                                <div class="tool-card">
+                                    <i class="fas fa-download"></i>
+                                    <h4>Export de Données</h4>
+                                    <p>Exporter les données au format CSV/Excel</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modern Configuration Module -->
+                <div id="configuration-module" class="module">
+                    <div class="module-header-modern">
+                        <div class="module-title-section">
+                            <div class="module-icon">
+                                <i class="fas fa-cogs"></i>
+                            </div>
+                            <div class="module-title-info">
+                                <h2>Configuration Système</h2>
+                                <p>Paramétrage et configuration du système FNE</p>
+                            </div>
+                        </div>
+                        <div class="module-actions">
+                            <button class="btn secondary">
+                                <i class="fas fa-undo"></i>
+                                Restaurer
+                            </button>
+                            <button class="btn primary">
+                                <i class="fas fa-save"></i>
+                                Sauvegarder
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="module-content-modern">
+                        <div class="config-tabs">
+                            <nav class="tab-nav">
+                                <button class="tab-btn active" data-tab="api">
+                                    <i class="fas fa-plug"></i>
+                                    API & Connexions
+                                </button>
+                                <button class="tab-btn" data-tab="security">
+                                    <i class="fas fa-shield-alt"></i>
+                                    Sécurité
+                                </button>
+                                <button class="tab-btn" data-tab="notifications">
+                                    <i class="fas fa-bell"></i>
+                                    Notifications
+                                </button>
+                                <button class="tab-btn" data-tab="advanced">
+                                    <i class="fas fa-cog"></i>
+                                    Avancé
+                                </button>
+                            </nav>
+                            
+                            <!-- API Configuration Tab -->
+                            <div class="tab-content active" id="api-tab">
+                                <div class="config-section">
+                                    <h3><i class="fas fa-server"></i> Configuration API DGI</h3>
+                                    <form class="modern-form">
+                                        <div class="form-row">
+                                            <div class="form-group">
+                                                <label for="apiUrl">URL de l'API FNE</label>
+                                                <div class="input-group">
+                                                    <input type="url" id="apiUrl" name="apiUrl" value="http://54.247.95.108/ws" class="modern-input">
+                                                    <button type="button" class="btn-addon" title="Tester la connexion">
+                                                        <i class="fas fa-plug"></i>
+                                                    </button>
+                                                </div>
+                                                <small class="form-hint">URL officielle de l'API FNE DGI</small>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="form-row">
+                                            <div class="form-group">
+                                                <label for="environment">Environnement</label>
+                                                <select id="environment" name="environment" class="modern-select">
+                                                    <option value="test" selected>Test/Développement</option>
+                                                    <option value="staging">Pré-production</option>
+                                                    <option value="production">Production</option>
+                                                </select>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="timeout">Timeout (secondes)</label>
+                                                <input type="number" id="timeout" name="timeout" value="30" min="5" max="300" class="modern-input">
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="form-row">
+                                            <div class="form-group full-width">
+                                                <label for="authToken">Token d'Authentification</label>
+                                                <div class="input-group">
+                                                    <input type="password" id="authToken" name="authToken" placeholder="Bearer token..." class="modern-input">
+                                                    <button type="button" class="btn-addon" title="Générer nouveau token">
+                                                        <i class="fas fa-key"></i>
+                                                    </button>
+                                                </div>
+                                                <small class="form-hint">Token fourni par la DGI pour l'authentification</small>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                                
+                                <div class="config-section">
+                                    <h3><i class="fas fa-database"></i> Configuration Base de Données</h3>
+                                    <div class="status-grid">
+                                        <div class="status-item">
+                                            <div class="status-indicator online"></div>
+                                            <span>Connexion MySQL: Active</span>
+                                        </div>
+                                        <div class="status-item">
+                                            <div class="status-indicator online"></div>
+                                            <span>Pool de connexions: 10/20</span>
+                                        </div>
+                                        <div class="status-item">
+                                            <div class="status-indicator warning"></div>
+                                            <span>Espace disque: 75% utilisé</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Security Tab -->
+                            <div class="tab-content" id="security-tab">
+                                <div class="config-section">
+                                    <h3><i class="fas fa-lock"></i> Paramètres de Sécurité</h3>
+                                    <form class="modern-form">
+                                        <div class="form-row">
+                                            <div class="form-group">
+                                                <label for="sessionTimeout">Durée de session (minutes)</label>
+                                                <input type="number" id="sessionTimeout" name="sessionTimeout" value="30" min="5" max="480" class="modern-input">
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="maxLoginAttempts">Tentatives de connexion max</label>
+                                                <input type="number" id="maxLoginAttempts" name="maxLoginAttempts" value="5" min="3" max="10" class="modern-input">
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="form-row">
+                                            <div class="form-group full-width">
+                                                <div class="form-checkbox">
+                                                    <input type="checkbox" id="requireTwoFactor" checked>
+                                                    <label for="requireTwoFactor">Authentification à deux facteurs</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="form-row">
+                                            <div class="form-group full-width">
+                                                <div class="form-checkbox">
+                                                    <input type="checkbox" id="enableAuditLog" checked>
+                                                    <label for="enableAuditLog">Journal d'audit des actions</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                            
+                            <!-- Notifications Tab -->
+                            <div class="tab-content" id="notifications-tab">
+                                <div class="config-section">
+                                    <h3><i class="fas fa-envelope"></i> Notifications Email</h3>
+                                    <form class="modern-form">
+                                        <div class="form-row">
+                                            <div class="form-group">
+                                                <label for="smtpServer">Serveur SMTP</label>
+                                                <input type="text" id="smtpServer" name="smtpServer" placeholder="smtp.gmail.com" class="modern-input">
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="smtpPort">Port</label>
+                                                <input type="number" id="smtpPort" name="smtpPort" value="587" class="modern-input">
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="notification-settings">
+                                            <h4>Types de notifications</h4>
+                                            <div class="notification-grid">
+                                                <div class="notification-item">
+                                                    <div class="form-checkbox">
+                                                        <input type="checkbox" id="notifyInvoiceCreated" checked>
+                                                        <label for="notifyInvoiceCreated">Facture créée</label>
+                                                    </div>
+                                                </div>
+                                                <div class="notification-item">
+                                                    <div class="form-checkbox">
+                                                        <input type="checkbox" id="notifyInvoiceValidated" checked>
+                                                        <label for="notifyInvoiceValidated">Facture validée</label>
+                                                    </div>
+                                                </div>
+                                                <div class="notification-item">
+                                                    <div class="form-checkbox">
+                                                        <input type="checkbox" id="notifyError" checked>
+                                                        <label for="notifyError">Erreurs système</label>
+                                                    </div>
+                                                </div>
+                                                <div class="notification-item">
+                                                    <div class="form-checkbox">
+                                                        <input type="checkbox" id="notifySync">
+                                                        <label for="notifySync">Synchronisation DGI</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modern Monitoring Module -->
+                <div id="monitoring-module" class="module">
+                    <div class="module-header-modern">
+                        <div class="module-title-section">
+                            <div class="module-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="module-title-info">
+                                <h2>Monitoring & Surveillance</h2>
+                                <p>Surveillance en temps réel du système FNE</p>
+                            </div>
+                        </div>
+                        <div class="module-actions">
+                            <button class="btn secondary">
+                                <i class="fas fa-download"></i>
+                                Rapport
+                            </button>
+                            <button class="btn primary">
+                                <i class="fas fa-refresh"></i>
+                                Actualiser
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="module-content-modern">
+                        <!-- Real-time Metrics -->
+                        <div class="metrics-grid">
+                            <div class="metric-card primary">
+                                <div class="metric-header">
+                                    <h3>Performance API</h3>
+                                    <div class="metric-status online">
+                                        <i class="fas fa-circle"></i>
+                                    </div>
+                                </div>
+                                <div class="metric-value">
+                                    <span class="value">245ms</span>
+                                    <span class="unit">temps réponse</span>
+                                </div>
+                                <div class="metric-chart">
+                                    <div class="mini-chart">
+                                        <div class="chart-bar" style="height: 30%"></div>
+                                        <div class="chart-bar" style="height: 50%"></div>
+                                        <div class="chart-bar" style="height: 70%"></div>
+                                        <div class="chart-bar" style="height: 40%"></div>
+                                        <div class="chart-bar" style="height: 60%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="metric-card success">
+                                <div class="metric-header">
+                                    <h3>Taux de Succès</h3>
+                                    <div class="metric-status online">
+                                        <i class="fas fa-circle"></i>
+                                    </div>
+                                </div>
+                                <div class="metric-value">
+                                    <span class="value">98.5%</span>
+                                    <span class="unit">certifications réussies</span>
+                                </div>
+                                <div class="metric-trend up">
+                                    <i class="fas fa-arrow-up"></i>
+                                    <span>+2.1%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="metric-card info">
+                                <div class="metric-header">
+                                    <h3>Utilisation CPU</h3>
+                                    <div class="metric-status warning">
+                                        <i class="fas fa-circle"></i>
+                                    </div>
+                                </div>
+                                <div class="metric-value">
+                                    <span class="value">67%</span>
+                                    <span class="unit">charge système</span>
+                                </div>
+                                <div class="progress-ring">
+                                    <circle class="progress-ring-circle" stroke-dasharray="67 33"></circle>
+                                </div>
+                            </div>
+                            
+                            <div class="metric-card warning">
+                                <div class="metric-header">
+                                    <h3>Mémoire</h3>
+                                    <div class="metric-status online">
+                                        <i class="fas fa-circle"></i>
+                                    </div>
+                                </div>
+                                <div class="metric-value">
+                                    <span class="value">4.2GB</span>
+                                    <span class="unit">/ 8GB utilisés</span>
+                                </div>
+                                <div class="metric-trend stable">
+                                    <i class="fas fa-minus"></i>
+                                    <span>stable</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- System Logs -->
+                        <div class="logs-panel">
+                            <div class="panel-header">
+                                <h3><i class="fas fa-terminal"></i> Journaux Système</h3>
+                                <div class="log-filters">
+                                    <select class="filter-select">
+                                        <option value="all">Tous les logs</option>
+                                        <option value="error">Erreurs</option>
+                                        <option value="warning">Avertissements</option>
+                                        <option value="info">Informations</option>
+                                    </select>
+                                    <button class="btn small secondary">
+                                        <i class="fas fa-download"></i>
+                                        Exporter
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="logs-container">
+                                <div class="log-entry success">
+                                    <span class="log-time">14:23:45</span>
+                                    <span class="log-level success">INFO</span>
+                                    <span class="log-message">Facture #FNE-2025-0001 certifiée avec succès</span>
+                                </div>
+                                <div class="log-entry warning">
+                                    <span class="log-time">14:22:30</span>
+                                    <span class="log-level warning">WARN</span>
+                                    <span class="log-message">Tentative de connexion API échouée, retry en cours...</span>
+                                </div>
+                                <div class="log-entry info">
+                                    <span class="log-time">14:21:15</span>
+                                    <span class="log-level info">INFO</span>
+                                    <span class="log-message">Synchronisation automatique démarrée</span>
+                                </div>
+                                <div class="log-entry error">
+                                    <span class="log-time">14:20:02</span>
+                                    <span class="log-level error">ERROR</span>
+                                    <span class="log-message">Erreur validation facture: NIF client manquant</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Outils Module -->
+                <div id="outils-module" class="module">
+                    <div class="module-header">
+                        <h2><i class="fas fa-tools"></i> Module Outils</h2>
+                        <p>Outils utilitaires pour le système FNE</p>
+                    </div>
+                    <div class="module-body">
+                        <div class="tools-grid">
+                            <div class="tool-section">
+                                <h3>Utilitaires de Diagnostic</h3>
+                                <button class="btn secondary" onclick="FNEManager.runDiagnostic()">
+                                    <i class="fas fa-stethoscope"></i>
+                                    Diagnostic Système
+                                </button>
+                            </div>
+                            <div class="tool-section">
+                                <h3>Maintenance</h3>
+                                <button class="btn warning" onclick="FNEManager.clearCache()">
+                                    <i class="fas fa-broom"></i>
+                                    Vider le Cache
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Chargement...</p>
+        </div>
+    </div>
+
+    <!-- Modal Container -->
+    <div id="modalContainer" class="modal-container"></div>
+
+    <!-- Scripts -->
+    <script src="js/app.js"></script>
+    <script>
+        // Initialisation de l'application FNE
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Initialisation de l\'application FNE...');
+            
+            // Attendre un peu pour s'assurer que le localStorage est à jour
+            setTimeout(() => {
+                // Vérifier l'authentification
+                if (!FNEManager.checkAuth()) {
+                    console.log('Utilisateur non authentifié, redirection vers login...');
+                    window.location.href = '/login.html';
+                    return;
+                }
+
+                console.log('✅ Utilisateur authentifié, initialisation de l\'app...');
+                // Initialiser l'application
+                FNEManager.init();
+                
+                // Charger les données du tableau de bord
+            }, 100); // Délai de 100ms pour laisser le localStorage se mettre à jour
+            FNEManager.loadDashboardData();
+            
+            console.log('Application FNE initialisée avec succès');
+        });
+
+        // Gestion des erreurs globales
+        window.addEventListener('error', function(event) {
+            console.error('Erreur JavaScript:', event.error);
+            FNEManager.showNotification('Une erreur est survenue', 'error');
+        });
+
+        // Gestion de la déconnexion automatique en cas d'inactivité
+        let inactivityTimer;
+        const INACTIVITY_TIMEOUT = 30 * 60 * 1000; // 30 minutes
+
+        function resetInactivityTimer() {
+            clearTimeout(inactivityTimer);
+            inactivityTimer = setTimeout(() => {
+                FNEManager.showNotification('Session expirée par inactivité', 'warning');
+                setTimeout(() => {
+                    FNEManager.logout();
+                }, 3000);
+            }, INACTIVITY_TIMEOUT);
+        }
+
+        // Détecter l'activité utilisateur
+        ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart', 'click'].forEach(event => {
+            document.addEventListener(event, resetInactivityTimer, true);
+        });
+
+        // Démarrer le timer d'inactivité
+        resetInactivityTimer();
+    </script>
+    
+    <!-- Scripts principaux -->
+    <script src="js/app.js"></script>
+    <script src="js/admin-modern.js"></script>
+    
+    <!-- Initialisation -->
+    <script>
+        console.log('🚀 Début de l\'initialisation...');
+        
+        // Vérification d'authentification simple
+        const token = localStorage.getItem('fne_token');
+        const user = localStorage.getItem('fne_user');
+        
+        if (!token || !user) {
+            console.log('❌ Pas d\'authentification, redirection');
+            window.location.href = '/login.html';
+        } else {
+            console.log('✅ Authentification OK');
+            
+            // Initialisation basique de l'interface
+            document.addEventListener('DOMContentLoaded', function() {
+                console.log('📋 DOM chargé, initialisation interface...');
+                
+                // Masquer le loader
+                const loader = document.querySelector('.loading-overlay');
+                if (loader) {
+                    loader.style.display = 'none';
+                }
+                
+                // Afficher le contenu principal
+                const mainContent = document.querySelector('.main-dashboard');
+                if (mainContent) {
+                    mainContent.style.opacity = '1';
+                    mainContent.style.visibility = 'visible';
+                }
+                
+                // Initialiser la navigation
+                const navItems = document.querySelectorAll('.sidebar-nav a[data-module]');
+                navItems.forEach(item => {
+                    item.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        const module = this.getAttribute('data-module');
+                        console.log('📱 Navigation vers module:', module);
+                        
+                        // Retirer la classe active de tous les items
+                        navItems.forEach(nav => nav.parentElement.classList.remove('active'));
+                        // Ajouter la classe active au item cliqué
+                        this.parentElement.classList.add('active');
+                        
+                        // Masquer tous les contenus
+                        const contents = document.querySelectorAll('.module-content');
+                        contents.forEach(content => content.style.display = 'none');
+                        
+                        // Afficher le contenu du module sélectionné
+                        const targetContent = document.getElementById(module + '-content');
+                        if (targetContent) {
+                            targetContent.style.display = 'block';
+                        }
+                    });
+                });
+                
+                // Activer le premier module par défaut
+                const firstNav = document.querySelector('.sidebar-nav a[data-module]');
+                if (firstNav) {
+                    firstNav.click();
+                }
+                
+                console.log('✅ Interface initialisée avec succès');
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,472 +1,185 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Interface FNE API - DGI Côte d'Ivoire</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
-        .container { max-width: 1200px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #007bff; padding-bottom: 20px; }
-        .header h1 { color: #007bff; margin: 0; }
-        .header p { color: #666; margin: 5px 0; }
-        .env-selector { margin-bottom: 20px; padding: 15px; background: #e9ecef; border-radius: 5px; }
-        .form-group { margin-bottom: 20px; }
-        .form-row { display: flex; gap: 15px; margin-bottom: 15px; }
-        .form-row .form-group { flex: 1; margin-bottom: 0; }
-        label { display: block; margin-bottom: 8px; font-weight: bold; color: #333; }
-        .required { color: red; }
-        input, select, textarea { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; }
-        input:focus, select:focus, textarea:focus { border-color: #007bff; outline: none; box-shadow: 0 0 5px rgba(0,123,255,0.25); }
-        button { background: #007bff; color: white; padding: 12px 24px; border: none; cursor: pointer; border-radius: 4px; font-size: 16px; }
-        button:hover { background: #0056b3; }
-        button:disabled { background: #6c757d; cursor: not-allowed; }
-        .response { margin-top: 20px; padding: 15px; border-radius: 5px; }
-        .response.success { background: #d4edda; border: 1px solid #c3e6cb; color: #155724; }
-        .response.error { background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
-        .response.info { background: #d1ecf1; border: 1px solid #bee5eb; color: #0c5460; }
-        .template-helper { background: #fff3cd; border: 1px solid #ffeaa7; padding: 10px; border-radius: 4px; margin-top: 5px; font-size: 12px; }
-        .constants-panel { background: #f8f9fa; border: 1px solid #dee2e6; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
-        .constants-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
-        .constant-group h4 { margin: 0 0 10px 0; color: #495057; }
-        .constant-list { font-size: 12px; color: #666; }
-        .section { border: 1px solid #dee2e6; border-radius: 5px; padding: 20px; margin-bottom: 20px; }
-        .section h2 { margin-top: 0; color: #495057; border-bottom: 1px solid #dee2e6; padding-bottom: 10px; }
-        .two-column { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
-        .status-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #343a40; color: white; padding: 10px; text-align: center; font-size: 12px; }
-        @media (max-width: 768px) { 
-            .two-column { grid-template-columns: 1fr; }
-            .form-row { flex-direction: column; }
-        }
-    </style>
+    <title>FNE Manager - Système de Gestion des Factures Électroniques</title>
+    <meta name="description" content="Plateforme professionnelle de gestion des Factures Normalisées Électroniques - DGI Côte d'Ivoire">
+    
+    <!-- CSS Modulaire -->
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/css/home.css">
+    
+    <!-- Préchargement des ressources -->
+    <link rel="preload" href="/css/main.css" as="style">
+    <link rel="preload" href="/css/components.css" as="style">
+    <link rel="preload" href="/css/home.css" as="style">
 </head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h1>🏛️ Interface FNE API</h1>
-            <p><strong>Direction Générale des Impôts - République de Côte d'Ivoire</strong></p>
-            <p>Facture Normalisée Électronique - Système d'Interfaçage API</p>
+<body class="home-page">
+    <!-- Indicateur de statut système -->
+    <div class="system-status">
+        <span class="status-indicator" title="Vérification du système..."></span>
+    </div>
+
+    <!-- Container principal -->
+    <div class="welcome-container">
+        <!-- En-tête -->
+        <div class="header-section">
+            <h1 class="main-title">FNE Manager</h1>
+            <p class="subtitle">Système de Gestion des Factures Normalisées Électroniques</p>
+            <p class="description">
+                Plateforme professionnelle certifiée pour la gestion de vos factures électroniques 
+                conformément aux exigences de la Direction Générale des Impôts de Côte d'Ivoire.
+            </p>
         </div>
 
-        <!-- Sélection d'environnement -->
-        <div class="env-selector">
-            <label for="environment">🌐 Environnement FNE :</label>
-            <select id="environment" onchange="updateEnvironment()">
-                <option value="test">🧪 Test - http://54.247.95.108/ws</option>
-                <option value="production">🚀 Production - (Fourni par DGI après validation)</option>
-            </select>
-        </div>
+        <!-- Grille des fonctionnalités -->
+        <div class="features-grid">
+            <div class="feature-card">
+                <span class="feature-icon">🔐</span>
+                <h3 class="feature-title">Signature Électronique</h3>
+                <p class="feature-description">
+                    Signez vos factures avec une sécurité maximale grâce à notre système 
+                    de signature électronique certifié DGI.
+                </p>
+            </div>
 
-        <!-- Panneau des constantes FNE -->
-        <div class="constants-panel">
-            <h3>📋 Référentiel FNE (selon documentation DGI)</h3>
-            <div class="constants-grid" id="constants-grid">
-                <!-- Sera rempli dynamiquement -->
+            <div class="feature-card">
+                <span class="feature-icon">📊</span>
+                <h3 class="feature-title">Tableaux de Bord</h3>
+                <p class="feature-description">
+                    Suivez vos performances avec des tableaux de bord interactifs et 
+                    des rapports détaillés en temps réel.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <span class="feature-icon">🏢</span>
+                <h3 class="feature-title">Gestion Multi-Entreprises</h3>
+                <p class="feature-description">
+                    Gérez plusieurs entreprises et points de vente depuis une 
+                    interface unique et intuitive.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <span class="feature-icon">⚡</span>
+                <h3 class="feature-title">Performances Optimales</h3>
+                <p class="feature-description">
+                    Traitement rapide des factures avec une architecture moderne 
+                    et des temps de réponse optimisés.
+                </p>
             </div>
         </div>
 
-        <div class="two-column">
-            <!-- Section Signature -->
-            <div class="section">
-                <h2>✍️ Signer une Facture</h2>
-                
-                <div class="form-group">
-                    <label for="apiKey">🔑 Clé API <span class="required">*</span>:</label>
-                    <input type="password" id="apiKey" placeholder="Entrez votre clé API FNE (fournie après validation DGI)">
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="invoiceType">📄 Type de facture <span class="required">*</span>:</label>
-                        <select id="invoiceType">
-                            <option value="sale">Vente (sale)</option>
-                            <option value="purchase">Bordereau d'achat (purchase)</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="template">👥 Template <span class="required">*</span>:</label>
-                        <select id="template" onchange="updateTemplateHelper()">
-                            <option value="B2C">B2C - Particulier</option>
-                            <option value="B2B">B2B - Entreprise (NCC requis)</option>
-                            <option value="B2F">B2F - International (devise requise)</option>
-                            <option value="B2G">B2G - Gouvernement</option>
-                        </select>
-                        <div id="templateHelper" class="template-helper"></div>
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="paymentMethod">💳 Méthode de paiement <span class="required">*</span>:</label>
-                        <select id="paymentMethod">
-                            <option value="cash">Espèces</option>
-                            <option value="mobile-money">Mobile Money</option>
-                            <option value="card">Carte bancaire</option>
-                            <option value="transfer">Virement</option>
-                            <option value="check">Chèque</option>
-                            <option value="deferred">À terme</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="isRne">🧾 Reliée à un RNE:</label>
-                        <select id="isRne" onchange="toggleRne()">
-                            <option value="false">Non</option>
-                            <option value="true">Oui</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-group" id="rneGroup" style="display: none;">
-                    <label for="rne">Numéro RNE <span class="required">*</span>:</label>
-                    <input type="text" id="rne" placeholder="Numéro du reçu RNE">
-                </div>
-
-                <div class="form-group">
-                    <label for="invoiceData">📋 Données complètes de la facture (JSON) <span class="required">*</span>:</label>
-                    <textarea id="invoiceData" rows="15" placeholder="Collez ici le JSON complet de la facture selon les spécifications FNE..."></textarea>
-                    <small>💡 Utilisez les boutons "Générer exemple" ci-dessous pour créer un modèle</small>
-                </div>
-
-                <div class="form-row">
-                    <button onclick="generateExample('B2C')">Exemple B2C</button>
-                    <button onclick="generateExample('B2B')">Exemple B2B</button>
-                    <button onclick="generateExample('B2F')">Exemple B2F</button>
-                    <button onclick="signInvoice()">✍️ Signer la Facture</button>
-                </div>
-            </div>
-
-            <!-- Section Avoir -->
-            <div class="section">
-                <h2>↩️ Créer un Avoir</h2>
-                
-                <div class="form-group">
-                    <label for="refundApiKey">🔑 Clé API <span class="required">*</span>:</label>
-                    <input type="password" id="refundApiKey" placeholder="Clé API pour l'avoir">
-                </div>
-
-                <div class="form-group">
-                    <label for="invoiceId">🆔 ID de la facture d'origine <span class="required">*</span>:</label>
-                    <input type="text" id="invoiceId" placeholder="ID de la facture certifiée (reçu dans la réponse)">
-                </div>
-
-                <div class="form-group">
-                    <label for="refundData">📦 Articles à retourner (JSON) <span class="required">*</span>:</label>
-                    <textarea id="refundData" rows="8" placeholder='{"items": [{"id": "article-id", "quantity": 5}]}'></textarea>
-                </div>
-
-                <button onclick="processRefund()">↩️ Créer l'Avoir</button>
-            </div>
+        <!-- Section CTA -->
+        <div class="cta-section">
+            <a href="/login.html" class="cta-button">
+                <span class="cta-icon">🔐</span>
+                Accéder à la plateforme
+            </a>
+            <p class="legal-text">
+                Plateforme certifiée et conforme aux exigences de la DGI • Données sécurisées
+            </p>
         </div>
 
-        <!-- Zone de réponse -->
-        <div id="responseArea"></div>
+        <!-- Section de chargement (masquée par défaut) -->
+        <div id="loading-section" class="loading-section">
+            <div class="loading-card">
+                <div class="loading-title">
+                    🔄 Redirection en cours...
+                </div>
+                <div class="loading-spinner"></div>
+            </div>
+        </div>
     </div>
 
-    <!-- Barre de statut -->
-    <div class="status-bar">
-        <span id="statusText">🟢 Prêt - Environnement: <span id="currentEnv">Test</span></span>
-    </div>
-        <button onclick="processRefund()">Traiter l'avoir</button>
-
-        <div id="response" class="response" style="display: none;"></div>
-    </div>
-
+    <!-- JavaScript pour les interactions -->
     <script>
-        async function signInvoice() {
-            const apiKey = document.getElementById('apiKey').value;
-            const invoiceType = document.getElementById('invoiceType').value;
-            const data = document.getElementById('invoiceData').value;
+        // Vérification de l'authentification
+        document.addEventListener('DOMContentLoaded', () => {
+            // Vérifier si l'utilisateur est déjà connecté
+            const token = localStorage.getItem('fne_token');
+            if (token) {
+                console.log('👤 Utilisateur déjà connecté');
+                showLoadingAndRedirect('/app.html');
+                return;
+            }
+
+            // Animation d'entrée progressive des éléments
+            animateElements();
             
-            if (!apiKey || !data) {
-                showResponse('Erreur: Clé API et données requises', 'error');
-                return;
-            }
-
-            try {
-                let jsonData = JSON.parse(data);
-                jsonData.invoiceType = invoiceType;
-
-                const response = await fetch('/sign', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${apiKey}`
-                    },
-                    body: JSON.stringify(jsonData)
-                });
-
-                const result = await response.json();
-                showResponse(JSON.stringify(result, null, 2), response.ok ? 'success' : 'error');
-            } catch (error) {
-                showResponse('Erreur: ' + error.message, 'error');
-            }
-        }
-
-        async function processRefund() {
-            const apiKey = document.getElementById('apiKey').value;
-            const invoiceId = document.getElementById('invoiceId').value;
-            const data = document.getElementById('refundData').value;
+            // Vérification du statut système
+            checkSystemStatus();
             
-            if (!apiKey || !invoiceId || !data) {
-                showResponse('Erreur: Clé API, ID facture et données requises', 'error');
-                return;
-            }
-
-            try {
-                const jsonData = JSON.parse(data);
-
-                const response = await fetch(`/refund/${invoiceId}`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${apiKey}`
-                    },
-                    body: JSON.stringify(jsonData)
-                });
-
-    <script>
-        let constants = {};
-        let currentEnv = 'test';
-
-        // Charger les constantes FNE au démarrage
-        async function loadConstants() {
-            try {
-                const response = await fetch('/api/constants');
-                constants = await response.json();
-                displayConstants();
-            } catch (error) {
-                console.error('Erreur chargement constantes:', error);
-            }
-        }
-
-        // Afficher les constantes dans le panneau
-        function displayConstants() {
-            const grid = document.getElementById('constants-grid');
-            grid.innerHTML = `
-                <div class="constant-group">
-                    <h4>💳 Méthodes de paiement</h4>
-                    <div class="constant-list">${constants.paymentMethods?.join(', ') || 'Chargement...'}</div>
-                </div>
-                <div class="constant-group">
-                    <h4>👥 Templates</h4>
-                    <div class="constant-list">${constants.templates?.join(', ') || 'Chargement...'}</div>
-                </div>
-                <div class="constant-group">
-                    <h4>💰 Types de taxes</h4>
-                    <div class="constant-list">${constants.taxTypes?.join(', ') || 'Chargement...'}</div>
-                </div>
-                <div class="constant-group">
-                    <h4>🌍 Devises acceptées</h4>
-                    <div class="constant-list">${constants.foreignCurrencies?.join(', ') || 'Chargement...'}</div>
-                </div>
-            `;
-        }
-
-        // Mettre à jour l'environnement
-        function updateEnvironment() {
-            currentEnv = document.getElementById('environment').value;
-            document.getElementById('currentEnv').textContent = currentEnv === 'test' ? 'Test' : 'Production';
-            updateStatus(currentEnv === 'production' ? '🔴 Production - Clés réelles requises' : '🟢 Test - Données de test acceptées');
-        }
-
-        // Mettre à jour le statut
-        function updateStatus(message) {
-            document.getElementById('statusText').innerHTML = message + ' - Environnement: <span id="currentEnv">' + (currentEnv === 'test' ? 'Test' : 'Production') + '</span>';
-        }
-
-        // Aide contextuelle pour les templates
-        function updateTemplateHelper() {
-            const template = document.getElementById('template').value;
-            const helper = document.getElementById('templateHelper');
-            
-            const helpers = {
-                'B2C': '👤 Particulier - Aucun champ spécial requis',
-                'B2B': '🏢 Entreprise - clientNcc OBLIGATOIRE (Numéro de Compte Contribuable)',
-                'B2F': '🌍 International - foreignCurrency et foreignCurrencyRate OBLIGATOIRES',
-                'B2G': '🏛️ Gouvernement - Facturation vers institutions gouvernementales'
-            };
-            
-            helper.textContent = helpers[template] || '';
-        }
-
-        // Basculer l'affichage du champ RNE
-        function toggleRne() {
-            const isRne = document.getElementById('isRne').value === 'true';
-            document.getElementById('rneGroup').style.display = isRne ? 'block' : 'none';
-        }
-
-        // Générer des exemples de factures
-        function generateExample(template) {
-            const examples = {
-                'B2C': {
-                    invoiceType: "sale",
-                    paymentMethod: "cash",
-                    template: "B2C",
-                    isRne: false,
-                    clientCompanyName: "KOUAME Jean-Pierre",
-                    clientPhone: "0708090765",
-                    clientEmail: "jp.kouame@email.ci",
-                    pointOfSale: "Caisse 1",
-                    establishment: "Supermarché Central",
-                    items: [{
-                        taxes: ["TVA"],
-                        description: "Pain de sucre 1kg",
-                        quantity: 2,
-                        amount: 1500
-                    }]
-                },
-                'B2B': {
-                    invoiceType: "sale",
-                    paymentMethod: "mobile-money",
-                    template: "B2B",
-                    clientNcc: "9502363N",
-                    clientCompanyName: "KPMG COTE D'IVOIRE",
-                    clientPhone: "0709080765",
-                    clientEmail: "info@kpmg.ci",
-                    pointOfSale: "Point de vente B2B",
-                    establishment: "Siège social",
-                    items: [{
-                        taxes: ["TVA"],
-                        description: "Prestation de conseil",
-                        quantity: 1,
-                        amount: 500000
-                    }]
-                },
-                'B2F': {
-                    invoiceType: "sale",
-                    paymentMethod: "transfer",
-                    template: "B2F",
-                    foreignCurrency: "EUR",
-                    foreignCurrencyRate: 656.5,
-                    clientCompanyName: "International Business Corp",
-                    clientPhone: "+33123456789",
-                    clientEmail: "contact@intlbusiness.com",
-                    pointOfSale: "Export Department",
-                    establishment: "Port d'Abidjan",
-                    items: [{
-                        taxes: ["TVA"],
-                        description: "Cacao premium export",
-                        quantity: 100,
-                        amount: 2000
-                    }]
-                }
-            };
-
-            const example = examples[template];
-            if (example) {
-                document.getElementById('invoiceData').value = JSON.stringify(example, null, 2);
-                updateStatus(`📝 Exemple ${template} généré`);
-            }
-        }
-
-        // Signer une facture
-        async function signInvoice() {
-            const apiKey = document.getElementById('apiKey').value;
-            const invoiceData = document.getElementById('invoiceData').value;
-
-            if (!apiKey) {
-                showResponse('🔑 Veuillez entrer votre clé API', 'error');
-                return;
-            }
-
-            if (!invoiceData) {
-                showResponse('📄 Veuillez entrer les données de la facture', 'error');
-                return;
-            }
-
-            try {
-                updateStatus('⏳ Signature en cours...');
-                const data = JSON.parse(invoiceData);
-                
-                const response = await fetch('/sign', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${apiKey}`
-                    },
-                    body: JSON.stringify(data)
-                });
-
-                const result = await response.json();
-                
-                if (response.ok) {
-                    showResponse(`✅ <strong>Facture signée avec succès!</strong><br/>
-                        📋 Référence: <code>${result.reference}</code><br/>
-                        🎟️ Stock stickers: ${result.balance_sticker}<br/>
-                        🔗 Token de vérification: <a href="${result.token}" target="_blank">Vérifier</a><br/>
-                        ⏱️ Temps de réponse: ${result._meta?.responseTime}ms`, 'success');
-                    
-                    // Alerte stock faible
-                    if (result.balance_sticker <= 50) {
-                        showResponse(`⚠️ <strong>Attention:</strong> Stock de stickers faible (${result.balance_sticker}). Contactez la DGI.`, 'info');
-                    }
-                    
-                    updateStatus('✅ Signature réussie');
-                } else {
-                    showResponse(`❌ <strong>Erreur ${result.statusCode}:</strong> ${result.message}<br/>
-                        ${result.hint ? `💡 ${result.hint}` : ''}`, 'error');
-                    updateStatus('❌ Échec signature');
-                }
-            } catch (error) {
-                showResponse(`💥 <strong>Erreur:</strong> ${error.message}`, 'error');
-                updateStatus('💥 Erreur système');
-            }
-        }
-
-        // Traiter un avoir
-        async function processRefund() {
-            const apiKey = document.getElementById('refundApiKey').value;
-            const invoiceId = document.getElementById('invoiceId').value;
-            const refundData = document.getElementById('refundData').value;
-
-            if (!apiKey || !invoiceId || !refundData) {
-                showResponse('⚠️ Tous les champs sont requis pour l\'avoir', 'error');
-                return;
-            }
-
-            try {
-                updateStatus('⏳ Traitement avoir...');
-                const data = JSON.parse(refundData);
-                
-                const response = await fetch(`/refund/${invoiceId}`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${apiKey}`
-                    },
-                    body: JSON.stringify(data)
-                });
-
-                const result = await response.json();
-                
-                if (response.ok) {
-                    showResponse(`✅ <strong>Avoir créé avec succès!</strong><br/>
-                        📋 Référence: <code>${result.reference}</code><br/>
-                        🎟️ Stock stickers: ${result.balance_sticker}`, 'success');
-                    updateStatus('✅ Avoir créé');
-                } else {
-                    showResponse(`❌ <strong>Erreur:</strong> ${result.message}`, 'error');
-                    updateStatus('❌ Échec avoir');
-                }
-            } catch (error) {
-                showResponse(`💥 <strong>Erreur:</strong> ${error.message}`, 'error');
-                updateStatus('💥 Erreur système');
-            }
-        }
-
-        // Afficher les réponses
-        function showResponse(message, type) {
-            const responseArea = document.getElementById('responseArea');
-            responseArea.innerHTML = `<div class="response ${type}">${message}</div>`;
-            responseArea.scrollIntoView({ behavior: 'smooth' });
-        }
-
-        // Initialisation
-        document.addEventListener('DOMContentLoaded', function() {
-            loadConstants();
-            updateTemplateHelper();
-            updateEnvironment();
+            console.log('🏠 Page d\'accueil initialisée');
         });
+
+        function showLoadingAndRedirect(url) {
+            const ctaSection = document.querySelector('.cta-section');
+            const loadingSection = document.getElementById('loading-section');
+            
+            if (ctaSection && loadingSection) {
+                ctaSection.style.display = 'none';
+                loadingSection.style.display = 'block';
+                
+                setTimeout(() => {
+                    window.location.href = url;
+                }, 2000);
+            }
+        }
+
+        function animateElements() {
+            const cards = document.querySelectorAll('.feature-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(30px)';
+                
+                setTimeout(() => {
+                    card.style.transition = 'all 0.6s ease-out';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 150);
+            });
+        }
+
+        async function checkSystemStatus() {
+            const statusIndicator = document.querySelector('.status-indicator');
+            
+            try {
+                const response = await fetch('/health');
+                const data = await response.json();
+                
+                if (data.status === 'ok') {
+                    statusIndicator.className = 'status-indicator status-ok';
+                    statusIndicator.title = 'Système opérationnel';
+                } else {
+                    statusIndicator.className = 'status-indicator status-warning';
+                    statusIndicator.title = 'Maintenance en cours';
+                }
+            } catch (error) {
+                console.warn('Impossible de vérifier le statut:', error);
+                statusIndicator.className = 'status-indicator status-warning';
+                statusIndicator.title = 'Vérification en cours';
+            }
+        }
+
+        // Gestion des clics sur le bouton CTA
+        document.querySelector('.cta-button')?.addEventListener('click', (e) => {
+            e.preventDefault();
+            showLoadingAndRedirect('/login.html');
+        });
+
+        // Raccourci de développement (Ctrl + Alt + L pour accès direct)
+        if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+            document.addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.altKey && e.key === 'l') {
+                    e.preventDefault();
+                    window.location.href = '/login.html';
+                }
+            });
+        }
     </script>
 </body>
 </html>

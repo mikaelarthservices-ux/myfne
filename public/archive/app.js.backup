@@ -1,0 +1,1215 @@
+/**
+ * FNE Manager - Application principale
+ * Système de gestion des Factures Normalisées Électroniques
+ * Direction Générale des Impôts - Côte d'Ivoire
+ */
+
+class FNEManager {
+    constructor() {
+        this.version = '1.0.0';
+        this.apiBaseUrl = window.location.origin + '/api';
+        this.currentUser = null;
+        this.authToken = localStorage.getItem('fne_token');
+        this.currentModule = 'dashboard';
+        this.modules = new Map();
+        this.isInitialized = false;
+        
+        // Configuration FNE
+        this.fneConfig = {
+            testUrl: 'http://54.247.95.108/ws',
+            prodUrl: null, // À définir après validation DGI
+            supportEmail: 'support.fne@dgi.gouv.ci',
+            apiKey: null // À configurer
+        };
+        
+        console.log('🏛️ FNE Manager - Direction Générale des Impôts');
+        this.init();
+    }
+
+    /**
+     * Initialisation de l'application
+     */
+    async init() {
+        try {
+            console.log('🚀 Initialisation de FNE Manager v' + this.version);
+            
+            // Vérifier l'authentification
+            if (!this.authToken) {
+                this.redirectToLogin();
+                return;
+            }
+
+            // Charger les informations utilisateur
+            await this.loadUserInfo();
+            
+            // Initialiser l'interface utilisateur
+            this.initializeUI();
+            
+            // Charger les modules
+            this.loadModules();
+            
+            // Initialiser les événements
+            this.initializeEvents();
+            
+            // Vérifier la connexion API
+            this.checkAPIConnection();
+            
+            // Masquer l'écran de chargement
+            this.hideLoadingScreen();
+            
+            this.isInitialized = true;
+            console.log('✅ FNE Manager initialisé avec succès');
+            
+        } catch (error) {
+            console.error('❌ Erreur lors de l\'initialisation:', error);
+            this.showError('Erreur d\'initialisation de l\'application');
+            this.redirectToLogin();
+        }
+    }
+
+    /**
+     * Chargement des informations utilisateur
+     */
+    async loadUserInfo() {
+        try {
+            const response = await fetch(`${this.apiBaseUrl}/auth/verify`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${this.authToken}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error('Token invalide ou expiré');
+            }
+
+            const data = await response.json();
+            this.currentUser = data.user;
+            
+            console.log('👤 Utilisateur connecté:', this.currentUser.username);
+            this.displayUserInfo();
+            
+        } catch (error) {
+            console.error('❌ Erreur chargement utilisateur:', error);
+            this.logout();
+        }
+    }
+
+    /**
+     * Affichage des informations utilisateur
+     */
+    displayUserInfo() {
+        if (!this.currentUser) return;
+
+        const userInfoElement = document.getElementById('userInfo');
+        const userNameElement = document.getElementById('userName');
+        const userRoleElement = document.getElementById('userRole');
+        const avatarTextElement = document.getElementById('avatarText');
+
+        if (userInfoElement && userNameElement && avatarTextElement) {
+            userNameElement.textContent = this.currentUser.username || 'Utilisateur';
+            
+            if (userRoleElement) {
+                userRoleElement.textContent = this.currentUser.role || 'Utilisateur';
+            }
+            
+            // Avatar avec initiales
+            const initials = this.getInitials(this.currentUser.username);
+            avatarTextElement.textContent = initials;
+            
+            // Afficher les informations utilisateur
+            userInfoElement.style.display = 'flex';
+            userInfoElement.classList.add('fade-in');
+        }
+    }
+
+    /**
+     * Génération des initiales pour l'avatar
+     */
+    getInitials(name) {
+        if (!name) return '?';
+        return name.split(' ')
+            .map(word => word.charAt(0))
+            .join('')
+            .toUpperCase()
+            .substring(0, 2);
+    }
+
+    /**
+     * Initialisation de l'interface utilisateur
+     */
+    initializeUI() {
+        // Animation des éléments
+        const elements = document.querySelectorAll('.nav-item, .action-btn, .user-info');
+        elements.forEach((el, index) => {
+            setTimeout(() => {
+                el.classList.add('fade-in');
+            }, index * 100);
+        });
+
+        // Définir le module actif
+        this.setActiveModule('dashboard');
+    }
+
+    /**
+     * Chargement des modules de l'application
+     */
+    loadModules() {
+        // Module Dashboard
+        this.modules.set('dashboard', {
+            name: 'Tableau de bord',
+            icon: '🏠',
+            component: this.createDashboardModule()
+        });
+
+        // Module Facturation
+        this.modules.set('facturation', {
+            name: 'Facturation',
+            icon: '📋',
+            component: this.createFacturationModule()
+        });
+
+        // Module Certification
+        this.modules.set('certification', {
+            name: 'Certification',
+            icon: '✅',
+            component: this.createCertificationModule()
+        });
+
+        // Module Gestion
+        this.modules.set('gestion', {
+            name: 'Gestion',
+            icon: '📊',
+            component: this.createGestionModule()
+        });
+
+        // Module Configuration
+        this.modules.set('configuration', {
+            name: 'Configuration',
+            icon: '⚙️',
+            component: this.createConfigurationModule()
+        });
+
+        console.log('📦 Modules chargés:', Array.from(this.modules.keys()));
+    }
+
+    /**
+     * Initialisation des événements
+     */
+    initializeEvents() {
+        // Navigation
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+                const module = e.currentTarget.dataset.module;
+                if (module) {
+                    this.setActiveModule(module);
+                }
+            });
+        });
+
+        // Actions header
+        document.getElementById('logoutBtn')?.addEventListener('click', () => this.logout());
+        document.getElementById('notificationsBtn')?.addEventListener('click', () => this.showNotifications());
+        document.getElementById('helpBtn')?.addEventListener('click', () => this.showHelp());
+
+        // Modales
+        document.getElementById('closeNotificationModal')?.addEventListener('click', () => this.hideModal('notificationModal'));
+        document.getElementById('closeHelpModal')?.addEventListener('click', () => this.hideModal('helpModal'));
+
+        // Vérification périodique de la session
+        setInterval(() => this.checkAuthStatus(), 5 * 60 * 1000); // 5 minutes
+
+        console.log('🎯 Événements initialisés');
+    }
+
+    /**
+     * Définition du module actif
+     */
+    setActiveModule(moduleName) {
+        if (!this.modules.has(moduleName)) {
+            console.warn('⚠️ Module non trouvé:', moduleName);
+            return;
+        }
+
+        this.currentModule = moduleName;
+
+        // Mise à jour de la navigation
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.classList.remove('active');
+            if (item.dataset.module === moduleName) {
+                item.classList.add('active');
+            }
+        });
+
+        // Chargement du contenu du module
+        const moduleContainer = document.getElementById('moduleContainer');
+        if (moduleContainer) {
+            const module = this.modules.get(moduleName);
+            moduleContainer.innerHTML = module.component;
+            moduleContainer.classList.add('fade-in');
+        }
+
+        console.log('📱 Module actif:', moduleName);
+    }
+
+    /**
+     * Création du module Dashboard
+     */
+    createDashboardModule() {
+        return `
+            <div class="module-dashboard">
+                <div class="module-header">
+                    <h2>🏠 Tableau de bord FNE</h2>
+                    <p>Vue d'ensemble du système de Factures Normalisées Électroniques</p>
+                </div>
+                
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <div class="card-icon">📋</div>
+                        <div class="card-content">
+                            <h3>Factures du jour</h3>
+                            <div class="card-number">0</div>
+                            <p>Factures créées aujourd'hui</p>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-card">
+                        <div class="card-icon">✅</div>
+                        <div class="card-content">
+                            <h3>Certifiées</h3>
+                            <div class="card-number">0</div>
+                            <p>Factures certifiées DGI</p>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-card">
+                        <div class="card-icon">⏳</div>
+                        <div class="card-content">
+                            <h3>En attente</h3>
+                            <div class="card-number">0</div>
+                            <p>Factures en cours de certification</p>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-card">
+                        <div class="card-icon">🔗</div>
+                        <div class="card-content">
+                            <h3>API Status</h3>
+                            <div class="card-status connected">Connectée</div>
+                            <p>Connexion à la plateforme FNE</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="recent-activity">
+                    <h3>Activité récente</h3>
+                    <div class="activity-list">
+                        <div class="activity-item">
+                            <span class="activity-icon">🆕</span>
+                            <span class="activity-text">Application FNE Manager initialisée</span>
+                            <span class="activity-time">Maintenant</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <style>
+                .module-header {
+                    margin-bottom: 2rem;
+                    text-align: center;
+                }
+                
+                .module-header h2 {
+                    color: var(--primary-blue);
+                    margin-bottom: 0.5rem;
+                }
+                
+                .dashboard-grid {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+                    gap: 1.5rem;
+                    margin-bottom: 2rem;
+                }
+                
+                .dashboard-card {
+                    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+                    border-radius: 12px;
+                    padding: 1.5rem;
+                    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+                    display: flex;
+                    align-items: center;
+                    gap: 1rem;
+                    transition: transform 0.3s ease;
+                }
+                
+                .dashboard-card:hover {
+                    transform: translateY(-5px);
+                }
+                
+                .card-icon {
+                    font-size: 2.5rem;
+                    opacity: 0.8;
+                }
+                
+                .card-content h3 {
+                    margin: 0 0 0.5rem 0;
+                    color: var(--dark-primary);
+                    font-size: 1rem;
+                }
+                
+                .card-number {
+                    font-size: 2rem;
+                    font-weight: bold;
+                    color: var(--primary-blue);
+                    margin-bottom: 0.25rem;
+                }
+                
+                .card-status.connected {
+                    font-size: 1.2rem;
+                    font-weight: bold;
+                    color: var(--success-color);
+                }
+                
+                .card-content p {
+                    margin: 0;
+                    font-size: 0.9rem;
+                    opacity: 0.7;
+                }
+                
+                .recent-activity {
+                    background: #f8f9fa;
+                    border-radius: 12px;
+                    padding: 1.5rem;
+                }
+                
+                .recent-activity h3 {
+                    margin: 0 0 1rem 0;
+                    color: var(--dark-primary);
+                }
+                
+                .activity-item {
+                    display: flex;
+                    align-items: center;
+                    gap: 1rem;
+                    padding: 0.75rem 0;
+                    border-bottom: 1px solid #dee2e6;
+                }
+                
+                .activity-item:last-child {
+                    border-bottom: none;
+                }
+                
+                .activity-icon {
+                    font-size: 1.2rem;
+                }
+                
+                .activity-text {
+                    flex: 1;
+                    font-size: 0.9rem;
+                }
+                
+                .activity-time {
+                    font-size: 0.8rem;
+                    opacity: 0.6;
+                }
+            </style>
+        `;
+    }
+
+    /**
+     * Création du module Facturation
+     */
+    createFacturationModule() {
+        return `
+            <div class="module-facturation">
+                <div class="module-header">
+                    <h2>📋 Module Facturation</h2>
+                    <p>Création et gestion des factures selon les normes FNE</p>
+                </div>
+                
+                <div class="facturation-actions">
+                    <button class="btn-primary" onclick="fneManager.createInvoice('sale')">
+                        📄 Nouvelle facture de vente
+                    </button>
+                    <button class="btn-secondary" onclick="fneManager.createInvoice('credit')">
+                        📋 Facture d'avoir
+                    </button>
+                    <button class="btn-tertiary" onclick="fneManager.createInvoice('agriculture')">
+                        🌾 Bordereau agricole
+                    </button>
+                </div>
+                
+                <div class="invoice-types">
+                    <h3>Types de factures supportés</h3>
+                    <div class="type-grid">
+                        <div class="type-card">
+                            <h4>Facture de vente</h4>
+                            <p>Factures B2B et B2C selon les normes DGI</p>
+                            <div class="type-features">
+                                <span>✓ Certification automatique</span>
+                                <span>✓ QR Code intégré</span>
+                                <span>✓ Numérotation série</span>
+                            </div>
+                        </div>
+                        
+                        <div class="type-card">
+                            <h4>Facture d'avoir</h4>
+                            <p>Annulation et rectification de factures</p>
+                            <div class="type-features">
+                                <span>✓ Référence facture originale</span>
+                                <span>✓ Motif d'annulation</span>
+                                <span>✓ Validation DGI</span>
+                            </div>
+                        </div>
+                        
+                        <div class="type-card">
+                            <h4>Bordereau agricole</h4>
+                            <p>Spécial produits agricoles</p>
+                            <div class="type-features">
+                                <span>✓ Informations producteur</span>
+                                <span>✓ Type de produit</span>
+                                <span>✓ Traçabilité complète</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <style>
+                .facturation-actions {
+                    display: flex;
+                    gap: 1rem;
+                    margin-bottom: 2rem;
+                    flex-wrap: wrap;
+                }
+                
+                .btn-primary, .btn-secondary, .btn-tertiary {
+                    padding: 1rem 1.5rem;
+                    border: none;
+                    border-radius: 8px;
+                    font-weight: 600;
+                    cursor: pointer;
+                    transition: all 0.3s ease;
+                    font-size: 0.9rem;
+                }
+                
+                .btn-primary {
+                    background: linear-gradient(135deg, var(--primary-blue), var(--primary-purple));
+                    color: white;
+                }
+                
+                .btn-secondary {
+                    background: linear-gradient(135deg, var(--warning-color), #e67e22);
+                    color: white;
+                }
+                
+                .btn-tertiary {
+                    background: linear-gradient(135deg, var(--success-color), #2ecc71);
+                    color: white;
+                }
+                
+                .btn-primary:hover, .btn-secondary:hover, .btn-tertiary:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+                }
+                
+                .type-grid {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                    gap: 1.5rem;
+                }
+                
+                .type-card {
+                    background: white;
+                    border: 1px solid #e9ecef;
+                    border-radius: 12px;
+                    padding: 1.5rem;
+                    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+                }
+                
+                .type-card h4 {
+                    color: var(--primary-blue);
+                    margin-bottom: 0.5rem;
+                }
+                
+                .type-features {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 0.5rem;
+                    margin-top: 1rem;
+                }
+                
+                .type-features span {
+                    font-size: 0.8rem;
+                    color: var(--success-color);
+                }
+            </style>
+        `;
+    }
+
+    /**
+     * Création du module Certification
+     */
+    createCertificationModule() {
+        return `
+            <div class="module-certification">
+                <div class="module-header">
+                    <h2>✅ Module Certification</h2>
+                    <p>Certification des factures via l'API FNE de la DGI</p>
+                </div>
+                
+                <div class="certification-status">
+                    <div class="status-card">
+                        <h3>🔗 Connexion API FNE</h3>
+                        <div class="api-info">
+                            <p><strong>Environnement :</strong> Test</p>
+                            <p><strong>URL :</strong> ${this.fneConfig.testUrl}</p>
+                            <p><strong>Status :</strong> <span class="status-indicator">🟢 Connecté</span></p>
+                        </div>
+                        <button class="btn-primary" onclick="fneManager.testAPIConnection()">
+                            Tester la connexion
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="certification-process">
+                    <h3>Processus de certification</h3>
+                    <div class="process-steps">
+                        <div class="step">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <h4>Génération de la facture</h4>
+                                <p>Création selon les normes FNE avec tous les champs requis</p>
+                            </div>
+                        </div>
+                        
+                        <div class="step">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <h4>Validation locale</h4>
+                                <p>Vérification de la conformité avant envoi</p>
+                            </div>
+                        </div>
+                        
+                        <div class="step">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <h4>Envoi à la DGI</h4>
+                                <p>Transmission sécurisée via API avec authentification Bearer</p>
+                            </div>
+                        </div>
+                        
+                        <div class="step">
+                            <div class="step-number">4</div>
+                            <div class="step-content">
+                                <h4>Certification</h4>
+                                <p>Réception du QR Code et signature électronique</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <style>
+                .certification-status {
+                    margin-bottom: 2rem;
+                }
+                
+                .status-card {
+                    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+                    border-radius: 12px;
+                    padding: 1.5rem;
+                    border-left: 4px solid var(--success-color);
+                }
+                
+                .api-info p {
+                    margin: 0.5rem 0;
+                    font-size: 0.9rem;
+                }
+                
+                .status-indicator {
+                    font-weight: bold;
+                }
+                
+                .process-steps {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 1rem;
+                }
+                
+                .step {
+                    display: flex;
+                    align-items: flex-start;
+                    gap: 1rem;
+                    padding: 1rem;
+                    background: white;
+                    border-radius: 8px;
+                    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+                }
+                
+                .step-number {
+                    width: 30px;
+                    height: 30px;
+                    border-radius: 50%;
+                    background: var(--primary-blue);
+                    color: white;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-weight: bold;
+                    flex-shrink: 0;
+                }
+                
+                .step-content h4 {
+                    margin: 0 0 0.5rem 0;
+                    color: var(--dark-primary);
+                }
+                
+                .step-content p {
+                    margin: 0;
+                    font-size: 0.9rem;
+                    opacity: 0.8;
+                }
+            </style>
+        `;
+    }
+
+    /**
+     * Création du module Gestion
+     */
+    createGestionModule() {
+        return `
+            <div class="module-gestion">
+                <div class="module-header">
+                    <h2>📊 Module Gestion</h2>
+                    <p>Suivi et reporting des factures FNE</p>
+                </div>
+                
+                <div class="gestion-content">
+                    <div class="management-cards">
+                        <div class="mgmt-card">
+                            <h3>📈 Statistiques</h3>
+                            <p>Analyse des performances de facturation</p>
+                            <button class="btn-outline">Voir les stats</button>
+                        </div>
+                        
+                        <div class="mgmt-card">
+                            <h3>📋 Historique</h3>
+                            <p>Historique complet des factures</p>
+                            <button class="btn-outline">Consulter</button>
+                        </div>
+                        
+                        <div class="mgmt-card">
+                            <h3>📄 Rapports</h3>
+                            <p>Génération de rapports personnalisés</p>
+                            <button class="btn-outline">Générer</button>
+                        </div>
+                        
+                        <div class="mgmt-card">
+                            <h3>🔍 Recherche</h3>
+                            <p>Recherche avancée dans les factures</p>
+                            <button class="btn-outline">Rechercher</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <style>
+                .management-cards {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+                    gap: 1.5rem;
+                }
+                
+                .mgmt-card {
+                    background: white;
+                    border-radius: 12px;
+                    padding: 1.5rem;
+                    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+                    text-align: center;
+                    border: 1px solid #e9ecef;
+                    transition: transform 0.3s ease;
+                }
+                
+                .mgmt-card:hover {
+                    transform: translateY(-5px);
+                }
+                
+                .mgmt-card h3 {
+                    color: var(--primary-blue);
+                    margin-bottom: 1rem;
+                }
+                
+                .btn-outline {
+                    background: transparent;
+                    border: 2px solid var(--primary-blue);
+                    color: var(--primary-blue);
+                    padding: 0.75rem 1.5rem;
+                    border-radius: 8px;
+                    cursor: pointer;
+                    font-weight: 600;
+                    transition: all 0.3s ease;
+                    margin-top: 1rem;
+                }
+                
+                .btn-outline:hover {
+                    background: var(--primary-blue);
+                    color: white;
+                }
+            </style>
+        `;
+    }
+
+    /**
+     * Création du module Configuration
+     */
+    createConfigurationModule() {
+        return `
+            <div class="module-configuration">
+                <div class="module-header">
+                    <h2>⚙️ Configuration</h2>
+                    <p>Paramètres et intégration API FNE</p>
+                </div>
+                
+                <div class="config-sections">
+                    <div class="config-section">
+                        <h3>🔗 Configuration API</h3>
+                        <div class="config-form">
+                            <div class="form-group">
+                                <label>Environnement:</label>
+                                <select class="form-control">
+                                    <option value="test" selected>Test - ${this.fneConfig.testUrl}</option>
+                                    <option value="prod" disabled>Production (après validation DGI)</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>API Key:</label>
+                                <input type="password" class="form-control" placeholder="Votre clé API FNE" value="">
+                                <small>Disponible dans votre espace FNE après validation DGI</small>
+                            </div>
+                            
+                            <button class="btn-primary">Sauvegarder la configuration</button>
+                        </div>
+                    </div>
+                    
+                    <div class="config-section">
+                        <h3>🏢 Informations entreprise</h3>
+                        <div class="config-form">
+                            <div class="form-group">
+                                <label>NCC (Numéro de Compte Contribuable):</label>
+                                <input type="text" class="form-control" placeholder="Ex: 9502363N">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Raison sociale:</label>
+                                <input type="text" class="form-control" placeholder="Nom de votre entreprise">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Adresse email:</label>
+                                <input type="email" class="form-control" placeholder="contact@entreprise.ci">
+                            </div>
+                            
+                            <button class="btn-secondary">Mettre à jour</button>
+                        </div>
+                    </div>
+                    
+                    <div class="config-section">
+                        <h3>📞 Support DGI</h3>
+                        <div class="support-info">
+                            <p><strong>Email support:</strong> ${this.fneConfig.supportEmail}</p>
+                            <p><strong>Documentation:</strong> Procédure d'interfaçage FNE</p>
+                            <p><strong>Validation:</strong> Transmission spécimens obligatoire</p>
+                            <button class="btn-tertiary">Contacter le support</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <style>
+                .config-sections {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 2rem;
+                }
+                
+                .config-section {
+                    background: white;
+                    border-radius: 12px;
+                    padding: 1.5rem;
+                    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+                    border: 1px solid #e9ecef;
+                }
+                
+                .config-section h3 {
+                    color: var(--primary-blue);
+                    margin-bottom: 1rem;
+                    border-bottom: 2px solid #f8f9fa;
+                    padding-bottom: 0.5rem;
+                }
+                
+                .form-group {
+                    margin-bottom: 1rem;
+                }
+                
+                .form-group label {
+                    display: block;
+                    margin-bottom: 0.5rem;
+                    font-weight: 600;
+                    color: var(--dark-primary);
+                }
+                
+                .form-control {
+                    width: 100%;
+                    padding: 0.75rem;
+                    border: 1px solid #dee2e6;
+                    border-radius: 6px;
+                    font-size: 0.9rem;
+                    transition: border-color 0.3s ease;
+                }
+                
+                .form-control:focus {
+                    outline: none;
+                    border-color: var(--primary-blue);
+                    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+                }
+                
+                .form-group small {
+                    display: block;
+                    margin-top: 0.25rem;
+                    font-size: 0.8rem;
+                    color: #6c757d;
+                }
+                
+                .support-info {
+                    background: #f8f9fa;
+                    padding: 1rem;
+                    border-radius: 8px;
+                    border-left: 4px solid var(--info-color);
+                }
+                
+                .support-info p {
+                    margin: 0.5rem 0;
+                    font-size: 0.9rem;
+                }
+            </style>
+        `;
+    }
+
+    /**
+     * Masquage de l'écran de chargement
+     */
+    hideLoadingScreen() {
+        const loadingScreen = document.getElementById('loadingScreen');
+        if (loadingScreen) {
+            setTimeout(() => {
+                loadingScreen.style.opacity = '0';
+                setTimeout(() => {
+                    loadingScreen.style.display = 'none';
+                }, 500);
+            }, 1000);
+        }
+    }
+
+    /**
+     * Vérification de la connexion API
+     */
+    async checkAPIConnection() {
+        try {
+            const response = await fetch(`${this.apiBaseUrl}/health`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${this.authToken}`
+                }
+            });
+
+            const statusElement = document.getElementById('apiStatus');
+            if (response.ok) {
+                if (statusElement) {
+                    statusElement.innerHTML = `
+                        <span class="status-dot" style="background: var(--success-color);"></span>
+                        <span class="status-text">API Connectée</span>
+                    `;
+                }
+            } else {
+                throw new Error('API non disponible');
+            }
+        } catch (error) {
+            console.warn('⚠️ API non disponible:', error);
+            const statusElement = document.getElementById('apiStatus');
+            if (statusElement) {
+                statusElement.innerHTML = `
+                    <span class="status-dot" style="background: var(--error-color);"></span>
+                    <span class="status-text">API Déconnectée</span>
+                `;
+            }
+        }
+    }
+
+    /**
+     * Vérification du statut d'authentification
+     */
+    async checkAuthStatus() {
+        try {
+            const response = await fetch(`${this.apiBaseUrl}/auth/verify`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${this.authToken}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error('Session expirée');
+            }
+        } catch (error) {
+            console.warn('⚠️ Session expirée, redirection...');
+            this.logout();
+        }
+    }
+
+    /**
+     * Affichage des notifications
+     */
+    showNotifications() {
+        const modal = document.getElementById('notificationModal');
+        const notificationList = document.getElementById('notificationList');
+        
+        if (modal && notificationList) {
+            notificationList.innerHTML = `
+                <div class="notification-item">
+                    <span class="notification-icon">🆕</span>
+                    <div class="notification-content">
+                        <h4>Bienvenue dans FNE Manager</h4>
+                        <p>Système de gestion des Factures Normalisées Électroniques</p>
+                        <small>Maintenant</small>
+                    </div>
+                </div>
+                <div class="notification-item">
+                    <span class="notification-icon">📋</span>
+                    <div class="notification-content">
+                        <h4>Configuration requise</h4>
+                        <p>Veuillez configurer votre clé API FNE dans les paramètres</p>
+                        <small>Il y a 5 minutes</small>
+                    </div>
+                </div>
+            `;
+            modal.style.display = 'flex';
+        }
+    }
+
+    /**
+     * Affichage de l'aide
+     */
+    showHelp() {
+        const modal = document.getElementById('helpModal');
+        if (modal) {
+            modal.style.display = 'flex';
+        }
+    }
+
+    /**
+     * Masquage des modales
+     */
+    hideModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (modal) {
+            modal.style.display = 'none';
+        }
+    }
+
+    /**
+     * Test de connexion API
+     */
+    async testAPIConnection() {
+        this.showNotification('Test de connexion API en cours...', 'info');
+        
+        try {
+            // Simuler le test de connexion FNE
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            this.showNotification('✅ Connexion API FNE réussie', 'success');
+        } catch (error) {
+            this.showNotification('❌ Erreur de connexion API', 'error');
+        }
+    }
+
+    /**
+     * Affichage de notifications toast
+     */
+    showNotification(message, type = 'info') {
+        const notification = document.createElement('div');
+        notification.className = `toast-notification toast-${type}`;
+        notification.textContent = message;
+        
+        notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            color: white;
+            z-index: 3000;
+            font-weight: 500;
+            animation: slideInRight 0.3s ease-out;
+            max-width: 400px;
+        `;
+        
+        // Couleurs selon le type
+        const colors = {
+            success: 'var(--success-color)',
+            error: 'var(--error-color)',
+            warning: 'var(--warning-color)',
+            info: 'var(--info-color)'
+        };
+        
+        notification.style.background = colors[type] || colors.info;
+        document.body.appendChild(notification);
+        
+        // Suppression automatique
+        setTimeout(() => {
+            notification.style.animation = 'slideOutRight 0.3s ease-out';
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 300);
+        }, 4000);
+    }
+
+    /**
+     * Affichage d'erreur
+     */
+    showError(message) {
+        this.showNotification(message, 'error');
+    }
+
+    /**
+     * Déconnexion
+     */
+    logout() {
+        // Nettoyer le stockage
+        localStorage.removeItem('fne_token');
+        localStorage.removeItem('fne_user');
+        
+        this.showNotification('Déconnexion en cours...', 'info');
+        
+        // Redirection après un délai
+        setTimeout(() => {
+            this.redirectToLogin();
+        }, 1500);
+    }
+
+    /**
+     * Redirection vers la page de connexion
+     */
+    redirectToLogin() {
+        window.location.href = '/login.html';
+    }
+
+    /**
+     * Création d'une facture (placeholder)
+     */
+    createInvoice(type) {
+        this.showNotification(`Création d'une facture de type: ${type}`, 'info');
+        console.log('📄 Création facture:', type);
+    }
+}
+
+// Styles pour les animations toast
+const toastStyles = document.createElement('style');
+toastStyles.textContent = `
+    @keyframes slideInRight {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+    
+    @keyframes slideOutRight {
+        from {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        to {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+    }
+    
+    .notification-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 1rem;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .notification-item:last-child {
+        border-bottom: none;
+    }
+    
+    .notification-icon {
+        font-size: 1.2rem;
+        flex-shrink: 0;
+    }
+    
+    .notification-content h4 {
+        margin: 0 0 0.25rem 0;
+        font-size: 0.9rem;
+        color: var(--dark-primary);
+    }
+    
+    .notification-content p {
+        margin: 0 0 0.5rem 0;
+        font-size: 0.8rem;
+        color: #6c757d;
+    }
+    
+    .notification-content small {
+        font-size: 0.7rem;
+        color: #adb5bd;
+    }
+`;
+document.head.appendChild(toastStyles);
+
+    /**
+     * Méthode statique pour vérifier l'authentification
+     */
+    static checkAuth() {
+        const token = localStorage.getItem('fne_token');
+        const user = localStorage.getItem('fne_user');
+        
+        console.log('🔍 Vérification authentification:', {
+            token: token ? 'Présent' : 'Absent',
+            user: user ? 'Présent' : 'Absent',
+            tokenLength: token ? token.length : 0
+        });
+        
+        return !!(token && user);
+    }
+}
+
+// Initialisation de l'application
+let fneManager;
+
+document.addEventListener('DOMContentLoaded', () => {
+    fneManager = new FNEManager();
+    window.fneManager = fneManager; // Exposition globale pour debugging
+});
+
+// Gestion des erreurs globales
+window.addEventListener('error', (event) => {
+    console.error('❌ Erreur globale:', event.error);
+    if (window.fneManager) {
+        fneManager.showError('Une erreur inattendue s\'est produite');
+    }
+});
+
+// Export pour utilisation
+window.FNEManager = FNEManager;

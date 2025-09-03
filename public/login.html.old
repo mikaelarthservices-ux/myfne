@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion - FNE Manager</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/login.css">
+</head>
+<body class="login-page">
+    <!-- Navigation Header -->
+    <nav class="nav-header">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <h1>FNE Manager</h1>
+            </div>
+            
+            <!-- Status Indicator -->
+            <div class="system-status">
+                <div class="status-indicator" id="status-indicator"></div>
+            </div>
+            
+            <!-- Theme Toggle -->
+            <button class="theme-toggle" id="theme-toggle" aria-label="Changer de thème">
+                <span class="theme-icon">🌙</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="login-main">
+        <div class="login-container">
+            <!-- Brand Panel -->
+            <div class="brand-panel">
+                <div class="brand-logo">
+                    <h2>FNE Manager</h2>
+                    <p class="brand-tagline">Gestion des factures électroniques</p>
+                </div>
+                
+                <div class="feature-list">
+                    <div class="feature-item">
+                        <span class="feature-icon">⚡</span>
+                        <span>Signature électronique</span>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-icon">🔒</span>
+                        <span>Sécurisé et conforme</span>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-icon">📊</span>
+                        <span>Tableaux de bord</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Login Form Panel -->
+            <div class="form-panel">
+                <form class="login-form" id="login-form">
+                    <div class="form-header">
+                        <h3>Connexion</h3>
+                        <p class="form-subtitle">Accédez à votre espace de gestion</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="username" class="form-label">Nom d'utilisateur</label>
+                        <input 
+                            type="text" 
+                            id="username" 
+                            name="username" 
+                            class="form-input" 
+                            required 
+                            autocomplete="username"
+                            placeholder="Votre nom d'utilisateur"
+                        >
+                        <div class="form-error" id="username-error"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password" class="form-label">Mot de passe</label>
+                        <div class="password-container">
+                            <input 
+                                type="password" 
+                                id="password" 
+                                name="password" 
+                                class="form-input" 
+                                required 
+                                autocomplete="current-password"
+                                placeholder="Votre mot de passe"
+                            >
+                            <button type="button" class="password-toggle" id="password-toggle" aria-label="Afficher/masquer le mot de passe">
+                                <span class="toggle-icon">👁</span>
+                            </button>
+                        </div>
+                        <div class="form-error" id="password-error"></div>
+                    </div>
+
+                    <div class="form-options">
+                        <label class="checkbox-wrapper">
+                            <input type="checkbox" id="remember-me" name="remember">
+                            <span class="checkbox-label">Se souvenir de moi</span>
+                        </label>
+                        <a href="#" class="forgot-link">Mot de passe oublié ?</a>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary login-button">
+                        <span class="button-text">Se connecter</span>
+                        <span class="button-loader" style="display: none;">🔄</span>
+                    </button>
+
+                    <div class="form-message" id="login-message"></div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="js/utilities.js"></script>
+    <script src="js/login.js"></script>
+</body>
+</html>

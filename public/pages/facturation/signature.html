@@ -1,0 +1,50 @@
+<div class="signature-page">
+    <div class="page-header">
+        <h1>Signature de Factures</h1>
+        <div class="page-actions">
+            <button class="btn btn-primary" id="signAllBtn" disabled>
+                <i class="fas fa-signature"></i>
+                Signer la sélection
+            </button>
+        </div>
+    </div>
+
+    <div class="signature-info">
+        <div class="info-card">
+            <h3>Processus de signature FNE</h3>
+            <p>La signature numérique garantit l'authenticité et l'intégrité de vos factures selon les normes DGI.</p>
+            <ul>
+                <li>Validation automatique des données</li>
+                <li>Génération de la signature électronique</li>
+                <li>Conformité aux exigences fiscales</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="pending-factures">
+        <div class="section-header">
+            <h2>Factures en attente de signature</h2>
+            <div class="bulk-actions">
+                <input type="checkbox" id="selectAll">
+                <label for="selectAll">Tout sélectionner</label>
+            </div>
+        </div>
+
+        <div class="factures-grid" id="pendingFacturesGrid">
+            <!-- Factures en attente chargées dynamiquement -->
+        </div>
+    </div>
+
+    <div class="signature-progress" id="signatureProgress" style="display: none;">
+        <div class="progress-header">
+            <h3>Signature en cours...</h3>
+            <span class="progress-count" id="progressCount">0/0</span>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-log" id="progressLog">
+            <!-- Log de progression -->
+        </div>
+    </div>
+</div>

@@ -1,0 +1,74 @@
+<div class="dashboard-page">
+    <div class="dashboard-header">
+        <h1>Tableau de bord</h1>
+        <div class="dashboard-actions">
+            <button class="btn btn-primary">
+                <i class="fas fa-sync"></i>
+                Actualiser
+            </button>
+        </div>
+    </div>
+
+    <div class="dashboard-stats">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-file-invoice"></i>
+            </div>
+            <div class="stat-content">
+                <h3 id="totalFactures">-</h3>
+                <p>Factures totales</p>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-signature"></i>
+            </div>
+            <div class="stat-content">
+                <h3 id="facturesSignees">-</h3>
+                <p>Factures signées</p>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-content">
+                <h3 id="facturesEnAttente">-</h3>
+                <p>En attente</p>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-ban"></i>
+            </div>
+            <div class="stat-content">
+                <h3 id="facturesAnnulees">-</h3>
+                <p>Annulées</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-content">
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h2>Activité récente</h2>
+                <a href="#" class="section-link">Voir tout</a>
+            </div>
+            <div class="activity-list" id="recentActivity">
+                <!-- Activités récentes chargées dynamiquement -->
+            </div>
+        </div>
+
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h2>Graphiques</h2>
+            </div>
+            <div class="charts-container">
+                <canvas id="facturesChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>

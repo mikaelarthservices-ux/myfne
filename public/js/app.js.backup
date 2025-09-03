@@ -1,0 +1,233 @@
+// Gestionnaire principal de l'application
+class AppManager {
+    constructor() {
+        this.currentUser = null;
+        this.authToken = localStorage.getItem('authToken');
+        
+        // Initialisation
+        this.init();
+    }
+
+    async init() {
+        try {
+            // Vérifier l'authentification
+            if (!this.authToken) {
+                this.redirectToLogin();
+                return;
+            }
+
+            // Charger les informations utilisateur
+            await this.loadUserInfo();
+            
+            // Initialiser les composants UI
+            this.initializeUI();
+            
+            // Initialiser les événements
+            this.initializeEvents();
+            
+            console.log('Application initialisée avec succès');
+        } catch (error) {
+            console.error('Erreur lors de l\'initialisation:', error);
+            this.redirectToLogin();
+        }
+    }
+
+    async loadUserInfo() {
+        try {
+            const response = await fetch('/api/auth/verify', {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${this.authToken}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error('Token invalide');
+            }
+
+            const data = await response.json();
+            this.currentUser = data.user;
+            
+            // Afficher les informations utilisateur
+            this.displayUserInfo();
+            
+        } catch (error) {
+            console.error('Erreur lors du chargement des informations utilisateur:', error);
+            this.logout();
+        }
+    }
+
+    displayUserInfo() {
+        if (!this.currentUser) return;
+
+        const userInfoElement = document.getElementById('userInfo');
+        const userNameElement = document.getElementById('userName');
+        const userRoleElement = document.getElementById('userRole');
+        const avatarTextElement = document.getElementById('avatarText');
+
+        if (userInfoElement && userNameElement && avatarTextElement) {
+            userNameElement.textContent = this.currentUser.username || 'Utilisateur';
+            
+            if (userRoleElement) {
+                userRoleElement.textContent = this.currentUser.role || 'Utilisateur';
+            }
+            
+            // Avatar avec initiales
+            const initials = this.getInitials(this.currentUser.username);
+            avatarTextElement.textContent = initials;
+            
+            // Afficher les informations utilisateur
+            userInfoElement.style.display = 'flex';
+            
+            // Animation d'apparition
+            userInfoElement.classList.add('fade-in');
+        }
+    }
+
+    getInitials(name) {
+        if (!name) return '?';
+        return name.split(' ')
+            .map(word => word.charAt(0))
+            .join('')
+            .toUpperCase()
+            .substring(0, 2);
+    }
+
+    initializeUI() {
+        // Ajouter des animations aux éléments
+        const elements = document.querySelectorAll('.action-btn, .user-info');
+        elements.forEach(el => {
+            el.classList.add('fade-in');
+        });
+    }
+
+    initializeEvents() {
+        // Bouton de déconnexion
+        const logoutBtn = document.getElementById('logoutBtn');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', () => this.logout());
+        }
+
+        // Bouton actualiser
+        const refreshBtn = document.getElementById('refreshBtn');
+        if (refreshBtn) {
+            refreshBtn.addEventListener('click', () => this.refreshPage());
+        }
+
+        // Bouton notifications
+        const notificationsBtn = document.getElementById('notificationsBtn');
+        if (notificationsBtn) {
+            notificationsBtn.addEventListener('click', () => this.showNotifications());
+        }
+
+        // Menu utilisateur
+        const userMenuBtn = document.getElementById('userMenuBtn');
+        if (userMenuBtn) {
+            userMenuBtn.addEventListener('click', () => this.showUserMenu());
+        }
+
+        // Vérification périodique du token
+        setInterval(() => this.checkAuthStatus(), 300000); // 5 minutes
+    }
+
+    async checkAuthStatus() {
+        try {
+            const response = await fetch('/api/auth/verify', {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${this.authToken}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error('Token expiré');
+            }
+        } catch (error) {
+            console.warn('Session expirée, redirection vers la page de connexion');
+            this.logout();
+        }
+    }
+
+    refreshPage() {
+        const refreshBtn = document.getElementById('refreshBtn');
+        if (refreshBtn) {
+            refreshBtn.style.transform = 'rotate(360deg)';
+            setTimeout(() => {
+                refreshBtn.style.transform = 'rotate(0deg)';
+            }, 500);
+        }
+        
+        // Recharger les informations utilisateur
+        this.loadUserInfo();
+    }
+
+    showNotifications() {
+        alert('Fonctionnalité de notifications à venir !');
+    }
+
+    showUserMenu() {
+        const menu = confirm('Menu utilisateur:\\n1. Profil (OK)\\n2. Paramètres (Annuler)');
+        if (menu) {
+            alert('Gestion du profil à venir !');
+        } else {
+            alert('Paramètres à venir !');
+        }
+    }
+
+    logout() {
+        // Nettoyer le stockage local
+        localStorage.removeItem('authToken');
+        localStorage.removeItem('userData');
+        
+        // Notification de déconnexion
+        const notification = document.createElement('div');
+        notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #ff4757;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            z-index: 1000;
+            animation: slideIn 0.3s ease-out;
+        `;
+        notification.textContent = 'Déconnexion en cours...';
+        document.body.appendChild(notification);
+
+        // Redirection après un court délai
+        setTimeout(() => {
+            this.redirectToLogin();
+        }, 1000);
+    }
+
+    redirectToLogin() {
+        window.location.href = '/login.html';
+    }
+}
+
+// Style d'animation pour les notifications
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes slideIn {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+`;
+document.head.appendChild(style);
+
+// Initialisation de l'application
+document.addEventListener('DOMContentLoaded', () => {
+    window.appManager = new AppManager();
+});
+
+// Export pour utilisation globale
+window.AppManager = AppManager;

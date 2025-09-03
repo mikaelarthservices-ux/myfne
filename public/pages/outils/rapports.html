@@ -1,0 +1,154 @@
+<div class="rapports-page">
+    <div class="page-header">
+        <h1>Rapports et Statistiques</h1>
+        <div class="page-actions">
+            <button class="btn btn-outline" id="scheduleReportBtn">
+                <i class="fas fa-clock"></i>
+                Programmer
+            </button>
+            <button class="btn btn-primary" id="generateReportBtn">
+                <i class="fas fa-chart-bar"></i>
+                Générer un rapport
+            </button>
+        </div>
+    </div>
+
+    <div class="reports-filters">
+        <div class="filter-group">
+            <label for="reportType">Type de rapport</label>
+            <select id="reportType">
+                <option value="">Sélectionner un type</option>
+                <option value="factures">Factures</option>
+                <option value="ventes">Ventes</option>
+                <option value="taxes">Taxes</option>
+                <option value="clients">Clients</option>
+                <option value="produits">Produits</option>
+                <option value="performances">Performances</option>
+            </select>
+        </div>
+        
+        <div class="filter-group">
+            <label for="reportPeriod">Période</label>
+            <select id="reportPeriod">
+                <option value="">Sélectionner une période</option>
+                <option value="today">Aujourd'hui</option>
+                <option value="week">Cette semaine</option>
+                <option value="month">Ce mois</option>
+                <option value="quarter">Ce trimestre</option>
+                <option value="year">Cette année</option>
+                <option value="custom">Personnalisée</option>
+            </select>
+        </div>
+        
+        <div class="filter-group custom-dates" id="customDatesSection" style="display: none;">
+            <label for="dateFrom">Du</label>
+            <input type="date" id="dateFrom">
+        </div>
+        
+        <div class="filter-group custom-dates" id="customDatesSection2" style="display: none;">
+            <label for="dateTo">Au</label>
+            <input type="date" id="dateTo">
+        </div>
+        
+        <div class="filter-group">
+            <label for="reportFormat">Format</label>
+            <select id="reportFormat">
+                <option value="pdf">PDF</option>
+                <option value="excel">Excel</option>
+                <option value="csv">CSV</option>
+                <option value="json">JSON</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="reports-dashboard">
+        <div class="dashboard-stats">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-file-invoice"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="totalFacturesReport">-</h3>
+                    <p>Total factures</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-euro-sign"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="totalMontantReport">-</h3>
+                    <p>Montant total</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-percentage"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="totalTaxesReport">-</h3>
+                    <p>Taxes collectées</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="totalClientsReport">-</h3>
+                    <p>Clients actifs</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="charts-section">
+            <div class="chart-container">
+                <h3>Évolution des ventes</h3>
+                <canvas id="salesChart"></canvas>
+            </div>
+            
+            <div class="chart-container">
+                <h3>Répartition par type de facture</h3>
+                <canvas id="invoiceTypesChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="generated-reports">
+        <div class="section-header">
+            <h3>Rapports générés</h3>
+            <div class="section-actions">
+                <button class="btn btn-outline btn-sm" id="refreshReportsBtn">
+                    <i class="fas fa-sync"></i>
+                    Actualiser
+                </button>
+                <button class="btn btn-outline btn-sm" id="cleanupReportsBtn">
+                    <i class="fas fa-trash"></i>
+                    Nettoyer
+                </button>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Nom du rapport</th>
+                        <th>Type</th>
+                        <th>Période</th>
+                        <th>Format</th>
+                        <th>Généré le</th>
+                        <th>Taille</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="generatedReportsBody">
+                    <!-- Rapports chargés dynamiquement -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

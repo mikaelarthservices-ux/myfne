@@ -1,0 +1,136 @@
+<div class="points-vente-page">
+    <div class="page-header">
+        <h1>Points de Vente</h1>
+        <div class="page-actions">
+            <button class="btn btn-primary" id="newPointVenteBtn">
+                <i class="fas fa-plus"></i>
+                Nouveau point de vente
+            </button>
+        </div>
+    </div>
+
+    <div class="points-vente-grid" id="pointsVenteGrid">
+        <!-- Points de vente chargés dynamiquement -->
+    </div>
+
+    <!-- Modal Nouveau/Éditer Point de Vente -->
+    <div class="modal" id="pointVenteModal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="pointVenteModalTitle">Nouveau point de vente</h3>
+                <button class="modal-close" id="closePointVenteModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="modal-body">
+                <form id="pointVenteForm">
+                    <div class="form-section">
+                        <h4>Informations générales</h4>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="pvNom">Nom du point de vente *</label>
+                                <input type="text" id="pvNom" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="pvCode">Code *</label>
+                                <input type="text" id="pvCode" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="pvType">Type *</label>
+                                <select id="pvType" required>
+                                    <option value="">Sélectionner</option>
+                                    <option value="magasin">Magasin</option>
+                                    <option value="depot">Dépôt</option>
+                                    <option value="bureau">Bureau</option>
+                                    <option value="entrepot">Entrepôt</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="pvStatut">Statut *</label>
+                                <select id="pvStatut" required>
+                                    <option value="">Sélectionner</option>
+                                    <option value="actif">Actif</option>
+                                    <option value="inactif">Inactif</option>
+                                    <option value="suspendu">Suspendu</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h4>Adresse</h4>
+                        <div class="form-grid">
+                            <div class="form-group full-width">
+                                <label for="pvAdresse">Adresse complète *</label>
+                                <input type="text" id="pvAdresse" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="pvVille">Ville *</label>
+                                <input type="text" id="pvVille" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="pvCommune">Commune</label>
+                                <input type="text" id="pvCommune">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h4>Contact</h4>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="pvTelephone">Téléphone</label>
+                                <input type="tel" id="pvTelephone">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="pvEmail">Email</label>
+                                <input type="email" id="pvEmail">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="pvResponsable">Responsable</label>
+                                <input type="text" id="pvResponsable">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h4>Configuration FNE</h4>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="pvNiu">NIU (Numéro d'Identification Unique)</label>
+                                <input type="text" id="pvNiu">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="pvCompteurFacture">Compteur facture</label>
+                                <input type="number" id="pvCompteurFacture" min="0" value="0">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="pvPrefixeFacture">Préfixe facture</label>
+                                <input type="text" id="pvPrefixeFacture" placeholder="Ex: FAC">
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" id="cancelPointVente">
+                    Annuler
+                </button>
+                <button type="submit" class="btn btn-primary" id="savePointVente">
+                    Enregistrer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

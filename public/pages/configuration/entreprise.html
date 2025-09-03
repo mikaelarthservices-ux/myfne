@@ -1,0 +1,142 @@
+<div class="entreprise-page">
+    <div class="page-header">
+        <h1>Configuration Entreprise</h1>
+        <div class="page-actions">
+            <button class="btn btn-primary" id="saveEntrepriseBtn">
+                <i class="fas fa-save"></i>
+                Enregistrer
+            </button>
+        </div>
+    </div>
+
+    <div class="configuration-form">
+        <div class="form-section">
+            <h3>Informations générales</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="raisonSociale">Raison sociale *</label>
+                    <input type="text" id="raisonSociale" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="numeroRccm">Numéro RCCM *</label>
+                    <input type="text" id="numeroRccm" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="numeroContribuable">Numéro de contribuable *</label>
+                    <input type="text" id="numeroContribuable" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="regimeFiscal">Régime fiscal *</label>
+                    <select id="regimeFiscal" required>
+                        <option value="">Sélectionner</option>
+                        <option value="reel_normal">Réel normal</option>
+                        <option value="reel_simplifie">Réel simplifié</option>
+                        <option value="synthese">Synthèse</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3>Adresse</h3>
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    <label for="adresse">Adresse complète *</label>
+                    <input type="text" id="adresse" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="ville">Ville *</label>
+                    <input type="text" id="ville" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="codePostal">Code postal</label>
+                    <input type="text" id="codePostal">
+                </div>
+                
+                <div class="form-group">
+                    <label for="pays">Pays *</label>
+                    <select id="pays" required>
+                        <option value="">Sélectionner</option>
+                        <option value="CI" selected>Côte d'Ivoire</option>
+                        <option value="BF">Burkina Faso</option>
+                        <option value="ML">Mali</option>
+                        <option value="SN">Sénégal</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3>Contact</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="telephone">Téléphone *</label>
+                    <input type="tel" id="telephone" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email *</label>
+                    <input type="email" id="email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="siteWeb">Site web</label>
+                    <input type="url" id="siteWeb">
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3>Configuration FNE</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="typeFacturation">Type de facturation *</label>
+                    <select id="typeFacturation" required>
+                        <option value="">Sélectionner</option>
+                        <option value="FV">Facture de vente (FV)</option>
+                        <option value="FA">Facture d'avoir (FA)</option>
+                        <option value="EV">Facture d'export (EV)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="modeSignature">Mode de signature *</label>
+                    <select id="modeSignature" required>
+                        <option value="">Sélectionner</option>
+                        <option value="automatique">Automatique</option>
+                        <option value="manuel">Manuel</option>
+                        <option value="mixte">Mixte</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="numeroMecef">Numéro MECeF</label>
+                    <input type="text" id="numeroMecef">
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3>Logo entreprise</h3>
+            <div class="logo-upload">
+                <div class="upload-area" id="logoUploadArea">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p>Glisser-déposer votre logo ou cliquer pour parcourir</p>
+                    <input type="file" id="logoFile" accept="image/*" style="display: none;">
+                </div>
+                <div class="logo-preview" id="logoPreview" style="display: none;">
+                    <img id="logoImage" src="" alt="Logo">
+                    <button class="btn btn-outline btn-sm" id="removeLogo">
+                        <i class="fas fa-trash"></i>
+                        Supprimer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

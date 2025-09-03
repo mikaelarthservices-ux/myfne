@@ -1,0 +1,113 @@
+<div class="logs-page">
+    <div class="page-header">
+        <h1>Journaux du Système</h1>
+        <div class="page-actions">
+            <button class="btn btn-outline" id="exportLogsBtn">
+                <i class="fas fa-download"></i>
+                Exporter
+            </button>
+            <button class="btn btn-danger" id="clearLogsBtn">
+                <i class="fas fa-trash"></i>
+                Vider les journaux
+            </button>
+        </div>
+    </div>
+
+    <div class="logs-filters">
+        <div class="filter-group">
+            <label for="logLevel">Niveau</label>
+            <select id="logLevel">
+                <option value="">Tous les niveaux</option>
+                <option value="error">Erreur</option>
+                <option value="warn">Avertissement</option>
+                <option value="info">Information</option>
+                <option value="debug">Debug</option>
+            </select>
+        </div>
+        
+        <div class="filter-group">
+            <label for="logModule">Module</label>
+            <select id="logModule">
+                <option value="">Tous les modules</option>
+                <option value="auth">Authentification</option>
+                <option value="fne">FNE</option>
+                <option value="db">Base de données</option>
+                <option value="sync">Synchronisation</option>
+                <option value="api">API</option>
+            </select>
+        </div>
+        
+        <div class="filter-group">
+            <label for="logDateFrom">Date de début</label>
+            <input type="datetime-local" id="logDateFrom">
+        </div>
+        
+        <div class="filter-group">
+            <label for="logDateTo">Date de fin</label>
+            <input type="datetime-local" id="logDateTo">
+        </div>
+        
+        <div class="filter-group">
+            <label for="logSearch">Recherche</label>
+            <input type="text" id="logSearch" placeholder="Rechercher dans les messages...">
+        </div>
+        
+        <button class="btn btn-primary" id="applyLogFilters">
+            <i class="fas fa-search"></i>
+            Filtrer
+        </button>
+        
+        <button class="btn btn-outline" id="resetLogFilters">
+            <i class="fas fa-times"></i>
+            Réinitialiser
+        </button>
+    </div>
+
+    <div class="logs-stats">
+        <div class="stat-item">
+            <span class="stat-label">Total</span>
+            <span class="stat-value" id="totalLogs">-</span>
+        </div>
+        <div class="stat-item error">
+            <span class="stat-label">Erreurs</span>
+            <span class="stat-value" id="errorLogs">-</span>
+        </div>
+        <div class="stat-item warning">
+            <span class="stat-label">Avertissements</span>
+            <span class="stat-value" id="warningLogs">-</span>
+        </div>
+        <div class="stat-item info">
+            <span class="stat-label">Informations</span>
+            <span class="stat-value" id="infoLogs">-</span>
+        </div>
+    </div>
+
+    <div class="logs-container">
+        <div class="logs-header">
+            <div class="auto-refresh">
+                <label class="checkbox-option">
+                    <input type="checkbox" id="autoRefreshLogs">
+                    <span>Actualisation automatique</span>
+                </label>
+            </div>
+            <div class="logs-controls">
+                <button class="btn btn-outline btn-sm" id="refreshLogsBtn">
+                    <i class="fas fa-sync"></i>
+                    Actualiser
+                </button>
+                <button class="btn btn-outline btn-sm" id="pauseLogsBtn">
+                    <i class="fas fa-pause"></i>
+                    Pause
+                </button>
+            </div>
+        </div>
+        
+        <div class="logs-list" id="logsList">
+            <!-- Journaux chargés dynamiquement -->
+        </div>
+    </div>
+
+    <div class="pagination" id="logsPagination">
+        <!-- Pagination chargée dynamiquement -->
+    </div>
+</div>

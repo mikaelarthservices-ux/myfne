@@ -1,0 +1,141 @@
+<div class="utilisateurs-page">
+    <div class="page-header">
+        <h1>Gestion des Utilisateurs</h1>
+        <div class="page-actions">
+            <button class="btn btn-primary" id="newUserBtn">
+                <i class="fas fa-user-plus"></i>
+                Nouvel utilisateur
+            </button>
+        </div>
+    </div>
+
+    <div class="users-grid" id="usersGrid">
+        <!-- Utilisateurs chargés dynamiquement -->
+    </div>
+
+    <!-- Modal Nouvel Utilisateur -->
+    <div class="modal" id="userModal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="userModalTitle">Nouvel utilisateur</h3>
+                <button class="modal-close" id="closeUserModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="modal-body">
+                <form id="userForm">
+                    <div class="form-section">
+                        <h4>Informations personnelles</h4>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="userNom">Nom *</label>
+                                <input type="text" id="userNom" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="userPrenom">Prénom *</label>
+                                <input type="text" id="userPrenom" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="userEmail">Email *</label>
+                                <input type="email" id="userEmail" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="userTelephone">Téléphone</label>
+                                <input type="tel" id="userTelephone">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h4>Authentification</h4>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="userLogin">Login *</label>
+                                <input type="text" id="userLogin" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="userPassword">Mot de passe *</label>
+                                <input type="password" id="userPassword" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="userPasswordConfirm">Confirmer le mot de passe *</label>
+                                <input type="password" id="userPasswordConfirm" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h4>Rôles et permissions</h4>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="userRole">Rôle *</label>
+                                <select id="userRole" required>
+                                    <option value="">Sélectionner un rôle</option>
+                                    <option value="admin">Administrateur</option>
+                                    <option value="manager">Gestionnaire</option>
+                                    <option value="operator">Opérateur</option>
+                                    <option value="viewer">Visualiseur</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="userStatut">Statut *</label>
+                                <select id="userStatut" required>
+                                    <option value="">Sélectionner</option>
+                                    <option value="actif">Actif</option>
+                                    <option value="inactif">Inactif</option>
+                                    <option value="suspendu">Suspendu</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="permissions-section">
+                            <h5>Permissions spéciales</h5>
+                            <div class="checkbox-group">
+                                <label class="checkbox-option">
+                                    <input type="checkbox" id="permCreateInvoice">
+                                    <span>Créer des factures</span>
+                                </label>
+                                <label class="checkbox-option">
+                                    <input type="checkbox" id="permSignInvoice">
+                                    <span>Signer des factures</span>
+                                </label>
+                                <label class="checkbox-option">
+                                    <input type="checkbox" id="permCancelInvoice">
+                                    <span>Annuler des factures</span>
+                                </label>
+                                <label class="checkbox-option">
+                                    <input type="checkbox" id="permRefundInvoice">
+                                    <span>Rembourser des factures</span>
+                                </label>
+                                <label class="checkbox-option">
+                                    <input type="checkbox" id="permManageUsers">
+                                    <span>Gérer les utilisateurs</span>
+                                </label>
+                                <label class="checkbox-option">
+                                    <input type="checkbox" id="permViewReports">
+                                    <span>Consulter les rapports</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" id="cancelUser">
+                    Annuler
+                </button>
+                <button type="submit" class="btn btn-primary" id="saveUser">
+                    Enregistrer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
